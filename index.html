@@ -155,7 +155,7 @@
   .options-row .check{margin:0;}
 
   /* article input */
-  textarea#article{
+  textarea.article-box{
     min-height:220px;resize:vertical;font-family:"Spectral",serif;font-size:15px;line-height:1.5;
   }
   .counter{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);margin-top:8px;}
@@ -350,6 +350,107 @@
     letter-spacing:.06em;color:var(--ink-faint);margin-top:10px;
   }
 
+  /* ---------- marked article view ---------- */
+  details.marked{margin-top:30px;border:1px solid var(--rule);background:rgba(255,252,245,.55);box-shadow:2px 2px 0 var(--shadow);}
+  details.marked>summary{list-style:none;cursor:pointer;padding:12px 18px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);}
+  details.marked>summary::-webkit-details-marker{display:none;}
+  details.marked>summary .chev{transition:transform .25s;}
+  details.marked[open]>summary .chev{transform:rotate(90deg);}
+  details.marked>summary .located{margin-left:auto;letter-spacing:.08em;color:var(--ink-faint);text-transform:none;}
+  .marked-legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 18px 0;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:var(--ink-soft);}
+  .marked-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .marked-legend i{display:inline-block;width:18px;height:10px;}
+  .marked-legend i.g{background:var(--green-bg);border-bottom:2px solid var(--green);}
+  .marked-legend i.a{background:var(--amber-bg);border-bottom:2px solid var(--amber);}
+  .marked-legend i.r{background:var(--red-bg);border-bottom:2px solid var(--red);}
+  .marked-legend i.p{border-bottom:2px solid var(--purple);height:6px;}
+  .marked-text{white-space:pre-wrap;font-family:"Spectral",serif;font-size:16px;line-height:1.75;padding:14px 18px 20px;max-height:560px;overflow:auto;}
+  .hl{cursor:pointer;padding:1px 0;border-bottom:2px solid transparent;transition:filter .12s;}
+  .hl:hover{filter:brightness(.93);}
+  .hl-named{background:var(--green-bg);border-bottom-color:var(--green);}
+  .hl-vague{background:var(--amber-bg);border-bottom-color:var(--amber);}
+  .hl-unsourced{background:var(--red-bg);border-bottom-color:var(--red);}
+  .ul-loaded{cursor:pointer;text-decoration:underline;text-decoration-color:var(--purple);text-decoration-thickness:2px;text-underline-offset:3px;}
+  .jump{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);cursor:pointer;margin-top:10px;display:inline-block;text-decoration:none;border-bottom:1px dotted var(--blue);}
+  .flash{animation:flash 1.4s ease;}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--red);}100%{box-shadow:0 0 0 0 transparent;}}
+
+  /* ---------- bookmarklet + url field ---------- */
+  .url-row{margin-bottom:12px;}
+  details.tool{margin-top:18px;border-top:1px solid var(--rule);}
+  details.tool>summary{list-style:none;cursor:pointer;padding:12px 0 4px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;}
+  details.tool>summary::-webkit-details-marker{display:none;}
+  details.tool>summary .chev{transition:transform .25s;}
+  details.tool[open]>summary .chev{transform:rotate(90deg);}
+  .tool-body{padding:8px 2px 4px;font-size:14.5px;color:var(--ink-soft);}
+  .tool-body ol{margin:8px 0 0 0;padding-left:20px;}
+  .tool-body li{margin-bottom:6px;}
+  a.bookmarklet{display:inline-block;font-family:"Fraunces",serif;font-weight:600;font-size:15px;background:var(--ink);color:var(--paper);text-decoration:none;padding:8px 18px;box-shadow:3px 3px 0 var(--red);cursor:grab;margin:6px 0;}
+  .import-banner{margin-bottom:12px;border:1px solid var(--teal);background:var(--teal-bg);color:var(--teal);padding:10px 14px;font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.04em;}
+
+  /* ---------- mode tabs ---------- */
+  .mode-tabs{display:flex;gap:0;margin-bottom:18px;border:1px solid var(--ink-soft);width:fit-content;}
+  .mode-tabs button{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--paper);color:var(--ink-soft);border:none;padding:9px 16px;cursor:pointer;}
+  .mode-tabs button+button{border-left:1px solid var(--ink-soft);}
+  .mode-tabs button.on{background:var(--ink);color:var(--paper);}
+
+  /* ---------- coverage comparison ---------- */
+  .cmp-cols{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px;}
+  @media (min-width:700px){.cmp-cols{grid-template-columns:1fr 1fr;}}
+  .cmp-side{border:1px solid var(--rule);background:rgba(255,252,245,.55);padding:16px 18px;box-shadow:2px 2px 0 var(--shadow);}
+  .cmp-side h3{font-family:"Fraunces",serif;font-size:19px;margin:0 0 2px;}
+  .cmp-side .side-tag{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);}
+  .cmp-side p{font-size:14.5px;margin:8px 0;}
+  .cmp-side .framing{font-style:italic;color:var(--ink-soft);}
+  .mini-tally{display:flex;border:1px solid var(--rule);margin:10px 0;}
+  .mini-tally div{flex:1;text-align:center;padding:8px 4px;border-right:1px solid var(--rule);}
+  .mini-tally div:last-child{border-right:none;}
+  .mini-tally b{display:block;font-family:"Fraunces",serif;font-size:22px;line-height:1;}
+  .mini-tally span{font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .bar-row{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.06em;color:var(--ink-soft);margin-top:8px;}
+  .bar{height:8px;background:var(--paper-2);border:1px solid var(--rule);margin-top:3px;}
+  .bar i{display:block;height:100%;background:var(--amber);}
+  .bar.assert i{background:var(--red);}
+  .fact-card{border:1px solid var(--rule);border-left:5px solid var(--teal);background:rgba(255,252,245,.55);padding:14px 18px;margin-top:12px;box-shadow:2px 2px 0 var(--shadow);}
+  .fact-card.conflict{border-left-color:var(--red);}
+  .fact-card.only{border-left-color:var(--ink-faint);}
+  .fact-card .fact{font-family:"Fraunces",serif;font-weight:600;font-size:16.5px;}
+  .fact-card .diff{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--red);margin-top:6px;}
+  .fact-card .q{font-family:"Spectral",serif;font-style:italic;font-size:14px;color:var(--ink-soft);margin-top:6px;}
+  .fact-card .q b{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;margin-right:6px;}
+  .warnbox{margin-top:14px;border:1px solid var(--amber);background:var(--amber-bg);padding:10px 14px;font-size:14px;color:#6b4c12;}
+
+  /* ---------- history ---------- */
+  .hist-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .hist-toolbar .btns{display:flex;gap:8px;}
+  .mini-btn{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:var(--paper);color:var(--ink);border:1px solid var(--ink-soft);padding:6px 11px;cursor:pointer;}
+  .mini-btn:hover{background:var(--ink);color:var(--paper);}
+  .mini-btn.danger:hover{background:var(--red);border-color:var(--red);}
+  table.score{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:11.5px;margin-bottom:18px;}
+  table.score th{text-align:left;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--ink-soft);padding:6px 6px;font-weight:500;}
+  table.score td{border-bottom:1px solid var(--rule);padding:7px 6px;}
+  table.score td.num{text-align:right;}
+  table.score th.num{text-align:right;}
+  .pct-g{color:var(--green);} .pct-a{color:var(--amber);} .pct-r{color:var(--red);}
+  .hist-sub{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin:8px 0 6px;}
+  .hist-row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0;font-size:14px;}
+  .hist-row .when{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-faint);white-space:nowrap;min-width:84px;}
+  .hist-row .what{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hist-row .what small{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-faint);margin-left:6px;}
+  .hist-empty{font-style:italic;color:var(--ink-faint);font-size:14px;}
+  .from-history{margin-top:24px;border:1px solid var(--ink-soft);background:var(--paper-2);padding:10px 14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-soft);}
+
+  /* ---------- source check ---------- */
+  .check-box{margin-top:12px;border:1px solid var(--rule);border-left-width:4px;padding:10px 12px;background:var(--paper);font-size:14px;}
+  .check-box .ck-head{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;}
+  .check-box.supported{border-left-color:var(--green);} .check-box.supported .ck-head{color:var(--green);}
+  .check-box.differs{border-left-color:var(--red);} .check-box.differs .ck-head{color:var(--red);}
+  .check-box.not_found{border-left-color:var(--amber);} .check-box.not_found .ck-head{color:var(--amber);}
+  .check-box.unclear{border-left-color:var(--ink-faint);} .check-box.unclear .ck-head{color:var(--ink-soft);}
+  .check-box .says{font-style:italic;color:var(--ink-soft);margin-top:4px;}
+  .check-box a{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--blue);word-break:break-all;}
+  .check-note{font-family:"Spectral",serif;font-style:italic;font-size:13px;color:var(--ink-faint);margin-top:10px;}
+
   /* ---------- print / PDF ---------- */
   @media print{
     body{background:#fff!important;color:#000;font-size:11pt;}
@@ -358,7 +459,8 @@
     header.masthead{border-bottom:2px solid #000;padding:8pt 0 6pt;margin-bottom:0;}
     h1.title{font-size:36pt;}
     .subtitle,.dateline,.kicker{display:none;}
-    .shared-banner,details.setup,section.panel,.result-actions,footer.colophon,.toast,.status,.errbox,.reader-mark{display:none!important;}
+    .shared-banner,details.setup,section.panel,.result-actions,footer.colophon,.toast,.status,.errbox,.reader-mark,.from-history{display:none!important;}
+    .cmp-side,.fact-card{box-shadow:none;background:#fff;page-break-inside:avoid;}
     .verdict{border:1px solid #000;background:#fff;box-shadow:none;page-break-inside:avoid;margin-top:14pt;}
     .claim,.loaded-card,.dig-card{box-shadow:none;background:#fff;page-break-inside:avoid;animation:none;}
     .claim.named{border-left:4px solid #000;}
@@ -463,17 +565,35 @@
   </details>
 
   <section class="panel" id="article-panel">
-    <div class="panel-label">The Article</div>
-    <textarea id="article" placeholder="Paste the full text of the article here. (Tip: select all the article body text on the page, copy, and paste it in.)"></textarea>
+    <div class="mode-tabs" id="mode-tabs">
+      <button type="button" data-mode="single" class="on">Audit one article</button>
+      <button type="button" data-mode="compare">Compare two articles</button>
+    </div>
+    <div class="panel-label" id="label-a">The Article</div>
+    <div id="import-banner" class="import-banner" style="display:none;"></div>
+    <div class="url-row">
+      <input type="text" id="article-url" placeholder="Article URL (optional · labels your history and outlet scorecards)" autocomplete="off" spellcheck="false">
+    </div>
+    <textarea id="article" class="article-box" placeholder="Paste the full text of the article here. (Tip: select all the article body text on the page, copy, and paste it in.)"></textarea>
     <div class="counter">
       <span id="wordcount">0 words</span>
       <span id="lengthnote"></span>
     </div>
 
+    <div id="article-b-block" style="display:none;">
+      <div class="panel-label" style="margin-top:22px;">Article B</div>
+      <div class="url-row">
+        <input type="text" id="article-url-b" placeholder="Article B URL (optional)" autocomplete="off" spellcheck="false">
+      </div>
+      <textarea id="article-b" class="article-box" placeholder="Paste the second article on the same story here."></textarea>
+      <div class="counter"><span id="wordcount-b">0 words</span><span></span></div>
+    </div>
+
     <div class="options-row" style="margin-top:14px;">
       <label class="check"><input type="checkbox" id="opt-loaded" checked> Flag loaded language</label>
-      <label class="check"><input type="checkbox" id="opt-dig" checked> Suggest ways to dig deeper</label>
-      <label class="check"><input type="checkbox" id="opt-compare"> Second opinion (compare two models)</label>
+      <label class="check" id="opt-dig-label"><input type="checkbox" id="opt-dig" checked> Suggest ways to dig deeper</label>
+      <label class="check" id="opt-compare-label"><input type="checkbox" id="opt-compare"> Second opinion (compare two models)</label>
+      <label class="check" id="opt-check-label" title="After the audit, searches the web to see whether each named source says what the article claims. Uses your provider's web search: slower, and some providers bill it extra."><input type="checkbox" id="opt-check"> Source check (searches the web)</label>
     </div>
 
     <div class="actions">
@@ -481,7 +601,26 @@
     </div>
     <div class="status" id="status"></div>
     <div id="errslot"></div>
+
+    <details class="tool" id="bookmarklet-tool">
+      <summary><span class="chev">▶</span> Skip the copy-paste · one-click import</summary>
+      <div class="tool-body">
+        Drag this button to your browser's bookmarks bar:<br>
+        <a class="bookmarklet" id="bookmarklet" href="#" title="Drag me to your bookmarks bar">Send to Provenance</a>
+        <ol>
+          <li>Open any news article and click <b>Send to Provenance</b> in your bookmarks bar.</li>
+          <li>Provenance opens in a new tab with the article already pasted in. Select text first if you only want part of the page.</li>
+          <li>Works on paywalled sites you're signed in to. The text goes straight from that tab to this one. No server sees it.</li>
+        </ol>
+        <div class="hint">Bookmarks bar hidden? Press Ctrl+Shift+B (Cmd+Shift+B on Mac). Bookmarklets don't work well on phones.</div>
+      </div>
+    </details>
   </section>
+
+  <details class="setup" id="history-panel">
+    <summary><span class="chev">▶</span> Your history &amp; outlet scorecards<span class="badge" id="history-count">0 saved</span></summary>
+    <div class="setup-body" id="history-body"></div>
+  </details>
 
   <div id="results"></div>
 
@@ -495,7 +634,8 @@
   </div>
 
   <footer class="colophon">
-    <div><b>PROVENANCE</b> reports only what the article itself provides. It does <b>not</b> verify whether a claim is true, and it does <b>not</b> hunt down sources on its own.</div>
+    <div><b>PROVENANCE</b> reports what the article itself provides. It does <b>not</b> decide whether a claim is true.</div>
+    <div><b>Source check</b> (optional) uses your AI provider's web search to see whether a named source says what the article claims. It can miss or misread a source, so follow its links before relying on it.</div>
     <div>A named source is not the same as a good source — a stat from a lobby group is still "sourced." Judgment is yours.</div>
     <div>"Dig deeper" suggestions are research starting points, not authoritative answers. Numbers from those sources should always be checked at the source itself.</div>
     <div style="margin-top:8px;">Runs entirely in your browser on your own AI key · nothing is stored or sent anywhere else.</div>
@@ -719,7 +859,7 @@
       response_format: { type:"json_object" },
       messages:[
         { role:"system", content: system },
-        { role:"user", content: "Here is the article text to analyze:\n\n"+articleText }
+        { role:"user", content: articleText }
       ]
     };
     // GPT-6 models reason by default; low effort keeps an article audit fast and cheap.
@@ -741,7 +881,7 @@
       body: JSON.stringify({
         // Claude 5.x thinks by default and its thinking counts toward max_tokens, so leave headroom.
         model: model, max_tokens: 16000, system: system,
-        messages:[{ role:"user", content: "Here is the article text to analyze:\n\n"+articleText }]
+        messages:[{ role:"user", content: articleText }]
       })
     }).then(handleHttp).then(function(data){
       return (data.content||[]).filter(function(b){return b.type==="text";}).map(function(b){return b.text;}).join("");
@@ -763,7 +903,7 @@
       headers:{ "Content-Type":"application/json" },
       body: JSON.stringify({
         systemInstruction: { parts:[{ text: system }] },
-        contents: [{ role:"user", parts:[{ text: "Here is the article text to analyze:\n\n"+articleText }] }],
+        contents: [{ role:"user", parts:[{ text: articleText }] }],
         generationConfig: gen
       })
     }).then(handleHttp).then(function(data){
@@ -782,7 +922,7 @@
       response_format: { type:"json_object" },
       messages:[
         { role:"system", content: system },
-        { role:"user", content: "Here is the article text to analyze:\n\n"+articleText }
+        { role:"user", content: articleText }
       ]
     };
     // Grok 4.3 and later always reason (4.7 defaults to high effort, which is slow); low keeps it quick.
@@ -798,6 +938,142 @@
     if(prov==="google")    return callGoogle(key, model, text, system);
     if(prov==="xai")       return callXAI(key, model, text, system);
     return callOpenAI(key, model, text, system);
+  }
+
+  // ---- source check: web-search callers ----
+  // Each returns {text, sources:[{url,title}]}. Search runs on the provider's side with the reader's
+  // own key; Provenance itself still has no server.
+  function callSearch(prov, key, model, userMsg, system, maxSearches){
+    if(prov === "google")    return searchGoogle(key, model, userMsg, system);
+    if(prov === "anthropic") return searchAnthropic(key, model, userMsg, system, maxSearches);
+    return searchResponses(prov === "xai" ? "https://api.x.ai/v1/responses" : "https://api.openai.com/v1/responses", prov, key, model, userMsg, system);
+  }
+  function searchGoogle(key, model, userMsg, system){
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+    var gen = { maxOutputTokens: 32768 };
+    if(/^gemini-3/i.test(model)) gen.thinkingConfig = { thinkingLevel: "low" };
+    // no responseMimeType here: JSON mode has, at times, quietly switched search grounding off
+    return fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({
+      systemInstruction: { parts:[{ text: system }] },
+      contents: [{ role:"user", parts:[{ text: userMsg }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: gen
+    })}).then(handleHttp).then(function(data){
+      var cand = (data.candidates || [])[0];
+      if(!cand) throw new Error("Gemini returned no answer for the source check.");
+      var text = ((cand.content && cand.content.parts) || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ""; }).join("");
+      var chunks = (cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || [];
+      return { text: text, sources: chunks.map(function(c){ return c.web ? {url:c.web.uri, title:c.web.title} : null; }).filter(Boolean) };
+    });
+  }
+  function searchAnthropic(key, model, userMsg, system, maxSearches){
+    var messages = [{ role:"user", content: userMsg }], sources = [];
+    function turn(n){
+      return fetch("https://api.anthropic.com/v1/messages", { method:"POST", headers:{
+        "Content-Type":"application/json", "x-api-key": key, "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      }, body: JSON.stringify({ model: model, max_tokens: 16000, system: system, messages: messages,
+        tools: [{ type:"web_search_20250305", name:"web_search", max_uses: maxSearches || 8 }] })
+      }).then(handleHttp).then(function(data){
+        (data.content || []).forEach(function(b){
+          if(b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.forEach(function(r){ if(r.url) sources.push({url:r.url, title:r.title}); });
+        });
+        // long searches can pause mid-turn; hand the partial turn back so Claude can continue
+        if(data.stop_reason === "pause_turn" && n < 3){
+          messages.push({ role:"assistant", content: data.content });
+          return turn(n+1);
+        }
+        var text = (data.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
+        return { text: text, sources: sources };
+      });
+    }
+    return turn(0);
+  }
+  function searchResponses(endpoint, prov, key, model, userMsg, system){
+    var body = { model: model, input: [{ role:"system", content: system }, { role:"user", content: userMsg }], tools: [{ type:"web_search" }] };
+    if(prov === "openai" && /^gpt-6/i.test(model)) body.reasoning = { effort: "low" };
+    return fetch(endpoint, { method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+key }, body: JSON.stringify(body) })
+      .then(handleHttp).then(function(data){
+        var text = "", sources = [];
+        (data.output || []).forEach(function(item){
+          if(item.type !== "message") return;
+          (item.content || []).forEach(function(c){
+            if(c.type === "output_text"){
+              text += c.text || "";
+              (c.annotations || []).forEach(function(a){ if(a.url) sources.push({url:a.url, title:a.title}); });
+            }
+          });
+        });
+        if(!text && typeof data.output_text === "string") text = data.output_text;
+        return { text: text, sources: sources };
+      });
+  }
+
+  var CHECK_LABEL = { supported:"Supported by the source", differs:"Source says something different", not_found:"Source not found", unclear:"Couldn't confirm" };
+  function isCheckable(c){ return c && (c.sourcing === "named" || (c.source_stated && c.source_stated !== "null")); }
+  function buildCheckSystem(){
+    return [
+      "You are a careful research assistant checking an article's sourcing.",
+      "Each claim below is a statistic that the article attributes to a named source. For each one, use web search to find that source, preferring the original document (the report, study, dataset, agency or company page) over news coverage of it.",
+      "Then decide whether the source actually says what the article claims:",
+      "  - \"supported\": you found the source and it contains the figure (small rounding is fine).",
+      "  - \"differs\": you found the source but its figure, date, scope or meaning differs from how the article presents it. Say exactly how.",
+      "  - \"not_found\": you could not find the source, or found it but it does not contain the figure.",
+      "  - \"unclear\": you found related material but cannot confirm either way.",
+      "RULES: Never guess. Only use \"supported\" when you found the figure in the source. Give the URL you actually used. 'source_says' is a short quote or close paraphrase of the relevant line from the source, under 25 words. Keep 'explanation' to one or two neutral sentences.",
+      "Return ONLY valid JSON (no markdown, no code fences, no commentary before or after) in exactly this shape:",
+      '{"checks":[{"id":0,"status":"supported|differs|not_found|unclear","source_found":"name of the page or document","url":"https://...","source_says":"...","explanation":"..."}]}'
+    ].join("\n");
+  }
+  function checkBox(k){
+    var st = CHECK_LABEL[k.status] ? k.status : "unclear";
+    var h = '<div class="check-box '+st+'"><div class="ck-head">Source check · '+esc(CHECK_LABEL[st])+'</div>';
+    if(k.explanation) h += '<div>'+esc(k.explanation)+'</div>';
+    if(k.source_says) h += '<div class="says">Source says: "'+esc(k.source_says)+'"</div>';
+    if(k.url) h += '<div style="margin-top:4px;"><a href="'+esc(k.url)+'" target="_blank" rel="noopener">'+esc(k.source_found || k.url)+'</a></div>';
+    return h + '</div>';
+  }
+  function startSourceCheck(data, articleText){
+    clearError();
+    var key = keyInput.value.trim(), prov = providerSel.value;
+    var model = modelSel.value === "__custom__" ? customModel.value.trim() : modelSel.value;
+    if(!key || !model){ $("setup").open = true; showError("Missing key", "Source check uses the provider in Setup. Enter your API key there first."); return; }
+    var claims = Array.isArray(data.claims) ? data.claims : [];
+    var targets = [];
+    claims.forEach(function(c, i){ if(isCheckable(c) && targets.length < 8) targets.push({id:i, c:c}); });
+    if(!targets.length){ showError("Nothing to check", "None of the claims name a source, so there's nothing to look up."); return; }
+    var skipped = claims.filter(isCheckable).length - targets.length;
+    var msg = "Claims to check:\n\n" + targets.map(function(t){
+      return JSON.stringify({ id: t.id, statistic: t.c.statistic, sentence_in_article: t.c.quote, source_as_stated: t.c.source_stated, link_in_article: t.c.url || null });
+    }).join("\n");
+    var btn = $("btnCheck"); if(btn) btn.disabled = true;
+    setBusy(true, "Checking " + targets.length + " named source" + (targets.length === 1 ? "" : "s") + " on the web… this can take a minute");
+    callSearch(prov, key, model, msg, buildCheckSystem(), Math.min(12, targets.length * 2)).then(function(res){
+      var parsed = parseModelJSON(res.text);
+      var checks = Array.isArray(parsed.checks) ? parsed.checks : [];
+      var byId = {};
+      checks.forEach(function(k){ byId[String(k.id)] = k; });
+      targets.forEach(function(t){
+        var k = byId[String(t.id)];
+        t.c._check = k ? {
+          status: CHECK_LABEL[k.status] ? k.status : "unclear",
+          source_found: String(k.source_found || "").slice(0, 200),
+          url: safeUrl(k.url),
+          source_says: String(k.source_says || "").slice(0, 300),
+          explanation: String(k.explanation || "").slice(0, 600)
+        } : { status: "unclear", explanation: "The model did not return a result for this claim." };
+      });
+      data._sourceCheck = { t: Date.now(), model: model,
+        note: "Source check by " + model + " using web search, " + new Date().toLocaleString() + ". It can miss or misread a source, so open the links." + (skipped > 0 ? " Checked the first 8 named sources; " + skipped + " more were not checked." : "") };
+      render(data, articleText);
+      setBusy(false);
+      if(data._histId) updateHistoryData(data._histId, data);
+    }).catch(function(err){
+      if(btn) btn.disabled = false;
+      handleErr(err);
+      var m = (err && err.message) || "";
+      if(/web.?search|tool/i.test(m)) showError("Source check failed", "This provider or model refused web search: " + m + " Try another model, or check that web search is enabled for your API account.");
+    });
   }
 
   function handleHttp(resp){
@@ -938,6 +1214,85 @@
     return out;
   }
 
+  // ---- marked article view: locate quotes in the original text ----
+  // Builds a normalized copy of the text (lowercase, straight quotes, collapsed spaces) plus a map
+  // from each normalized character back to its index in the original, so a match found in the
+  // normalized copy can be highlighted in the original.
+  function normMap(text){
+    var out = "", map = [], prevSpace = false;
+    for(var i=0; i<text.length; i++){
+      var c = text[i];
+      if(/\s/.test(c)){
+        if(prevSpace || out.length===0) continue;
+        c = " "; prevSpace = true;
+      } else {
+        prevSpace = false;
+        if(c==="‘"||c==="’") c = "'";
+        else if(c==="“"||c==="”") c = '"';
+      }
+      var lc = c.toLowerCase();
+      for(var j=0; j<lc.length; j++){ out += lc[j]; map.push(i); }
+    }
+    return {s: out, map: map};
+  }
+  function locate(needle, nm, fromIdx){
+    var q = norm(needle);
+    if(q.length < 3) return null;
+    var idx = nm.s.indexOf(q, fromIdx||0), len = q.length;
+    if(idx === -1 && fromIdx) idx = nm.s.indexOf(q);
+    if(idx === -1 && q.length > 40){
+      var chunk = q.slice(5, q.length-5);
+      idx = nm.s.indexOf(chunk); len = chunk.length;
+    }
+    if(idx === -1) return null;
+    return {start: nm.map[idx], end: nm.map[idx+len-1]+1, nIdx: idx};
+  }
+  var SEVERITY = {named:1, vague:2, unsourced:3};
+  function buildMarked(articleText, claims, loaded){
+    var nm = normMap(articleText);
+    var ranges = [], locatedClaims = 0;
+    claims.forEach(function(c, i){
+      if(!c.quote) return;
+      var r = locate(c.quote, nm);
+      if(r){ locatedClaims++; c._hl = "claim-"+i; ranges.push({s:r.start, e:r.end, kind:"claim", sev:SEVERITY[c.sourcing]||3, cls:c.sourcing, ref:"claim-"+i, tip:c.statistic}); }
+    });
+    loaded.forEach(function(L, j){
+      // underline the phrase itself, preferring the occurrence inside its quoted sentence
+      var q = L.quote ? locate(L.quote, nm) : null;
+      var r = L.phrase ? locate(L.phrase, nm, q ? q.nIdx : 0) : null;
+      if(!r && q) r = q;
+      if(r){ L._hl = "loaded-"+j; ranges.push({s:r.start, e:r.end, kind:"loaded", ref:"loaded-"+j, tip:(L.kind||"loaded")+": "+(L.phrase||"")}); }
+    });
+    // split the text at every range edge; each piece takes the worst claim and any loaded phrase covering it
+    var cuts = [0, articleText.length];
+    ranges.forEach(function(r){ cuts.push(r.s, r.e); });
+    cuts = Array.from(new Set(cuts)).sort(function(a,b){return a-b;});
+    var html = "";
+    for(var k=0; k<cuts.length-1; k++){
+      var a = cuts[k], b = cuts[k+1];
+      if(a >= b) continue;
+      var piece = esc(articleText.slice(a, b));
+      var claim = null, ld = null;
+      ranges.forEach(function(r){
+        if(r.s <= a && r.e >= b){
+          if(r.kind==="claim"){ if(!claim || r.sev > claim.sev) claim = r; }
+          else if(!ld) ld = r;
+        }
+      });
+      if(!claim && !ld){ html += piece; continue; }
+      var cls = [], ref = (claim||ld).ref, tip = [];
+      if(claim){ cls.push("hl","hl-"+claim.cls); tip.push(claim.tip); }
+      if(ld){ cls.push("ul-loaded"); tip.push(ld.tip); }
+      var hls = []; if(claim) hls.push(claim.ref); if(ld) hls.push(ld.ref);
+      html += '<span class="'+cls.join(" ")+'" data-ref="'+ref+'" data-hl="'+hls.join(" ")+'" title="'+esc(tip.join(" · "))+'">'+piece+'</span>';
+    }
+    return {html: html, located: locatedClaims};
+  }
+  function flash(el){
+    if(!el) return;
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+
   // ---- rendering ----
   function esc(t){ var d=document.createElement("div"); d.textContent = (t==null?"":String(t)); return d.innerHTML; }
   function classifyAssert(p){ p = p||0; if(p < 35) return "highly hedged"; if(p > 65) return "highly assertive"; return "balanced"; }
@@ -1032,19 +1387,34 @@
       + cell(counts.unsourced,"red","No source");
     if(loaded.length || true) tallyCells += cell(loaded.length,"purple","Loaded phrases");
     if(compared) tallyCells += cell(bothCount,"teal","Both models agree");
+    if(data._sourceCheck){
+      var ckS = 0, ckD = 0;
+      claims.forEach(function(c){ if(c._check){ if(c._check.status === "supported") ckS++; else if(c._check.status === "differs") ckD++; } });
+      tallyCells += cell(ckS,"green","Sources confirm") + cell(ckD,"red","Sources differ");
+    }
     html += '<div class="tally">'+tallyCells+'</div>';
     html += '</div>'; // /verdict
+
+    // ---- MARKED ARTICLE ----
+    if(articleText){
+      var marked = buildMarked(articleText, claims, loaded);
+      html += '<details class="marked" open>';
+      html += '<summary><span class="chev">▶</span> The Article, Marked<span class="located">'+marked.located+' of '+total+' claims located · click a highlight to see its card</span></summary>';
+      html += '<div class="marked-legend"><span><i class="g"></i>Named source</span><span><i class="a"></i>Vague</span><span><i class="r"></i>No source</span><span><i class="p"></i>Loaded language</span></div>';
+      html += '<div class="marked-text" id="marked-text">'+marked.html+'</div>';
+      html += '</details>';
+    }
 
     // ---- LEDGER ----
     html += '<div class="ledger-head">The Ledger</div>';
     if(total===0){
       html += '<div class="empty">No statistical or quantitative claims were found in this text. If that seems wrong, make sure you pasted the full article body.</div>';
     } else {
-      claims.forEach(function(c){
+      claims.forEach(function(c, ci){
         var s = c.sourcing;
         var tagText = s==="named" ? "Named source" : (s==="vague" ? "Vague attribution" : "No source");
         var verified = quoteFound(c.quote, articleText);
-        html += '<div class="claim '+s+'">';
+        html += '<div class="claim '+s+'" id="claim-'+ci+'">';
         html += '<div class="claim-top"><span class="stat">'+ esc(c.statistic || "(claim)") +'</span><span class="claim-tags">';
         html += '<span class="tag '+s+'">'+tagText+'</span>';
         if(compared && c._models){
@@ -1075,6 +1445,8 @@
         }
         html += '</div>';
         if(c.note){ html += '<div class="note">'+ esc(c.note) +'</div>'; }
+        if(c._check){ html += checkBox(c._check); }
+        if(articleText && c._hl){ html += '<a class="jump" data-jump="'+c._hl+'">Show in article ↑</a>'; }
         html += '</div>';
       });
     }
@@ -1084,9 +1456,9 @@
     if(loaded.length === 0){
       html += '<div class="empty">No clear instances of loaded language flagged. The piece reads as relatively neutral in framing.</div>';
     } else {
-      loaded.forEach(function(L){
+      loaded.forEach(function(L, li){
         var verified = quoteFound(L.quote, articleText);
-        html += '<div class="loaded-card">';
+        html += '<div class="loaded-card" id="loaded-'+li+'">';
         html += '<div class="loaded-top"><span class="loaded-phrase">"'+ esc(L.phrase || "(phrase)") +'"</span><span class="claim-tags"><span class="loaded-kind">'+ esc(L.kind || "framing") +'</span>';
         if(compared && L._models){
           if(L._models.length>1) html += '<span class="tag consensus">Both</span>';
@@ -1098,6 +1470,7 @@
                 + (verified === false ? ' <span class="badge-unverified">quote not found verbatim</span>' : '') +'</div>';
         }
         if(L.note){ html += '<div class="note">'+ esc(L.note) +'</div>'; }
+        if(articleText && L._hl){ html += '<a class="jump" data-jump="'+L._hl+'">Show in article ↑</a>'; }
         html += '</div>';
       });
     }
@@ -1128,6 +1501,7 @@
           + '<button id="btnShare">Copy share link</button>'
           + '<button id="btnMarkdown">Export Markdown</button>'
           + '<button id="btnPdf">Export PDF</button>'
+          + (!data._sourceCheck && claims.some(isCheckable) ? '<button id="btnCheck">Check sources on the web</button>' : '')
           + '</div>';
 
     results.innerHTML = html;
@@ -1137,6 +1511,27 @@
     if(btnShare) btnShare.addEventListener("click", function(){ doShare(data); });
     if(btnMd)    btnMd.addEventListener("click",    function(){ doMarkdown(data); });
     if(btnPdf)   btnPdf.addEventListener("click",   function(){ window.print(); });
+    var btnCheck = $("btnCheck");
+    if(btnCheck) btnCheck.addEventListener("click", function(){ startSourceCheck(data, articleText); });
+    if(data._sourceCheck && data._sourceCheck.note){
+      var ra = $("result-actions"); if(ra) ra.insertAdjacentHTML("beforebegin", '<div class="check-note">'+esc(data._sourceCheck.note)+'</div>');
+    }
+
+    // marked article <-> cards
+    var mt = $("marked-text");
+    if(mt) mt.addEventListener("click", function(e){
+      var sp = e.target.closest("[data-ref]"); if(!sp) return;
+      var card = $(sp.getAttribute("data-ref"));
+      if(card){ card.scrollIntoView({behavior:"smooth", block:"center"}); flash(card); }
+    });
+    results.querySelectorAll("[data-jump]").forEach(function(a){
+      a.addEventListener("click", function(){
+        var sp = results.querySelector('[data-hl~="'+a.getAttribute("data-jump")+'"]');
+        if(!sp) return;
+        var det = sp.closest("details"); if(det) det.open = true;
+        sp.scrollIntoView({behavior:"smooth", block:"center"}); flash(sp);
+      });
+    });
 
     // animations
     requestAnimationFrame(function(){
@@ -1274,6 +1669,11 @@
       if(c.url) md += '- **Link in text:** ' + c.url + '\n';
       if(c.quote) md += '- **Quote:** "' + c.quote + '"\n';
       if(c.note) md += '- **Note:** ' + c.note + '\n';
+      if(c._check){
+        md += '- **Source check:** ' + (CHECK_LABEL[c._check.status] || c._check.status) + (c._check.explanation ? ' — ' + c._check.explanation : '') + '\n';
+        if(c._check.source_says) md += '  - Source says: "' + c._check.source_says + '"\n';
+        if(c._check.url) md += '  - ' + c._check.url + '\n';
+      }
       if(compared && c._disagreements && c._disagreements.length){
         c._disagreements.forEach(function(d){ md += '- **Disagreement:** ' + d + '\n'; });
       }
@@ -1319,22 +1719,20 @@
     setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 0);
   }
   function doMarkdown(data){
-    var md = buildMarkdown(data);
+    var md = data._type === "compare" ? buildCompareMarkdown(data) : buildMarkdown(data);
     var stamp = new Date().toISOString().slice(0,10);
     downloadFile('provenance-' + stamp + '.md', md, 'text/markdown');
     toast("Markdown downloaded");
   }
 
   // ---- main analyze ----
+  var ARTICLE_PREFIX = "Here is the article text to analyze:\n\n";
   analyzeBtn.addEventListener("click", function(){
     clearError();
     results.innerHTML = "";
+    importBanner.style.display = "none";
     var text = article.value.trim();
     if(text.length < 40){ showError("Not enough text","Paste the article text into the box first (at least a paragraph)."); article.focus(); return; }
-
-    var includeLoaded = optLoaded.checked;
-    var includeDig    = optDig.checked;
-    var compareMode   = optCompare.checked;
 
     var keyA = keyInput.value.trim();
     var modelA = modelSel.value === "__custom__" ? customModel.value.trim() : modelSel.value;
@@ -1342,19 +1740,27 @@
     if(!keyA){ $("setup").open = true; showError("Missing key","Enter your API key in the Setup panel above."); keyInput.focus(); return; }
     if(!modelA){ showError("Missing model","Pick a model from the list or enter a custom one."); return; }
 
+    if(currentMode === "compare"){ runCoverageCompare(provA, keyA, modelA, text); return; }
+
+    var includeLoaded = optLoaded.checked;
+    var includeDig    = optDig.checked;
+    var compareMode   = optCompare.checked;
     var system = buildSystem(includeLoaded, includeDig);
+    var meta = {url: safeUrl(articleUrl.value.trim()), title: importedTitle || firstLine(text)};
 
     if(!compareMode){
       setBusy(true, "Auditing the article…");
-      callProvider(provA, keyA, modelA, text, system).then(function(raw){
+      callProvider(provA, keyA, modelA, ARTICLE_PREFIX + text, system).then(function(raw){
         var data = parseModelJSON(raw);
         render(data, text);
         setBusy(false);
+        saveHistory({type:"single", model: modelA, url: meta.url, title: meta.title, data: data, text: text});
+        if(optCheck.checked) startSourceCheck(data, text);
       }).catch(function(err){ handleErr(err); });
       return;
     }
 
-    // compare mode
+    // second-opinion mode (two models, one article)
     var keyB = keyInputB.value.trim();
     var modelB = modelSelB.value === "__custom__" ? customModelB.value.trim() : modelSelB.value;
     var provB = providerSelB.value;
@@ -1362,13 +1768,15 @@
     if(!modelB){ showError("Missing second model","Pick a model for the second-opinion provider."); return; }
 
     setBusyMulti(true, ["Auditing with "+modelA+"…", "Auditing with "+modelB+"…"]);
-    var pA = callProvider(provA, keyA, modelA, text, system).then(parseModelJSON);
-    var pB = callProvider(provB, keyB, modelB, text, system).then(parseModelJSON);
+    var pA = callProvider(provA, keyA, modelA, ARTICLE_PREFIX + text, system).then(parseModelJSON);
+    var pB = callProvider(provB, keyB, modelB, ARTICLE_PREFIX + text, system).then(parseModelJSON);
 
     Promise.all([pA, pB]).then(function(rs){
       var merged = mergeResults(rs[0], rs[1], modelA, modelB);
       render(merged, text);
       setBusy(false);
+      saveHistory({type:"single", model: modelA+" + "+modelB, url: meta.url, title: meta.title, data: merged, text: text});
+      if(optCheck.checked) startSourceCheck(merged, text);
     }).catch(function(err){ handleErr(err); });
   });
 
@@ -1400,6 +1808,7 @@
       sharedBanner.style.display = "flex";
       var ts = data._t ? new Date(data._t).toLocaleString() : "earlier";
       sharedMeta.textContent = "Generated " + ts + (data._compared ? " · second-opinion (" + (data._labelA||"A") + " ↔ " + (data._labelB||"B") + ")" : "") + ". Quote verification is unavailable in shared view.";
+      if(data._type === "compare"){ renderCompare(data, "", ""); return; }
       render(data, ""); // empty article text = no grounding check
     }).catch(function(err){
       showError("Couldn't load shared analysis", err.message || String(err));
@@ -1415,8 +1824,421 @@
     $("dateline-right").textContent = d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}).toUpperCase();
   }catch(e){}
 
+  // ---- "Send to Provenance" bookmarklet ----
+  // This function never runs on plumblines.org. Its source is turned into a javascript: link that
+  // runs on the news page the reader is viewing. It pulls out the article text and opens Provenance
+  // with the text packed into the URL fragment (#import=...). Fragments are never sent to any server.
+  function bookmarkletSource(){
+    var T = "__TARGET__";
+    function best(){
+      var sels = ["article","[itemprop=articleBody]","main","[role=main]",".article-body",".story-body",".entry-content",".post-content"];
+      var els = [];
+      sels.forEach(function(q){ els = els.concat([].slice.call(document.querySelectorAll(q))); });
+      function score(el){ var ps = el.querySelectorAll("p"), n = 0; for(var i=0;i<ps.length;i++) n += (ps[i].innerText||"").trim().length; return n; }
+      var b = null, bl = 0;
+      els.forEach(function(e){ var n = score(e); if(n > bl){ b = e; bl = n; } });
+      if(!b || bl < 500){
+        var ps = document.querySelectorAll("p"), m = new Map();
+        for(var i=0;i<ps.length;i++){ var p = ps[i].parentElement; if(p) m.set(p, (m.get(p)||0) + (ps[i].innerText||"").trim().length); }
+        m.forEach(function(v,k){ if(v > bl){ b = k; bl = v; } });
+      }
+      if(!b) return document.body.innerText;
+      var out = [], nodes = b.querySelectorAll("p,h2,h3");
+      for(var j=0;j<nodes.length;j++){
+        var t = (nodes[j].innerText||"").trim();
+        if(!t || nodes[j].offsetParent === null) continue;
+        if(nodes[j].tagName === "P" && t.length < 25) continue;
+        out.push(t);
+      }
+      return out.length ? out.join("\n\n") : b.innerText;
+    }
+    var sel = String(window.getSelection ? window.getSelection() : "").trim();
+    var x = sel.length > 200 ? sel : best();
+    var h = document.querySelector("h1");
+    var ti = ((h && h.innerText) || document.title || "").trim();
+    if(ti && x.indexOf(ti) !== 0) x = ti + "\n\n" + x;
+    var by = new TextEncoder().encode(JSON.stringify({t: ti, u: location.href, x: x}));
+    function b64(a){ var s = ""; for(var i=0;i<a.length;i+=8192) s += String.fromCharCode.apply(null, a.subarray(i, i+8192)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+    function go(tok){ var u = T + "#import=" + tok; var w = window.open(u, "_blank"); if(!w) location.href = u; }
+    if(typeof CompressionStream !== "undefined"){
+      new Response(new Response(by).body.pipeThrough(new CompressionStream("gzip"))).arrayBuffer()
+        .then(function(a){ go("g." + b64(new Uint8Array(a))); })
+        .catch(function(){ go("r." + b64(by)); });
+    } else { go("r." + b64(by)); }
+  }
+  (function(){
+    var bm = $("bookmarklet");
+    var target = location.origin + location.pathname;
+    var src = "(" + bookmarkletSource.toString().replace("__TARGET__", target) + ")()";
+    bm.href = "javascript:" + encodeURIComponent(src);
+    bm.addEventListener("click", function(e){ e.preventDefault(); toast("Drag this button to your bookmarks bar"); });
+  })();
+
+  var articleUrl = $("article-url"), importBanner = $("import-banner"), importedTitle = "";
+  article.addEventListener("input", function(){ if(article.value.trim().length < 40) importedTitle = ""; });
+  function safeUrl(u){ return /^https?:\/\//i.test(u||"") ? String(u) : ""; }
+  function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+
+  function tryImport(){
+    var h = location.hash || "";
+    if(!h.startsWith("#import=")) return false;
+    // drop the article text from the address bar and browser history right away
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    decodePayload(h.slice(8)).then(function(d){
+      var words = String(d.x||"").trim() ? String(d.x).trim().split(/\s+/).length : 0;
+      var from = hostOf(safeUrl(d.u)) ? " from " + hostOf(safeUrl(d.u)) : "";
+      if(currentMode === "compare"){
+        // compare mode: the first import becomes Article A and is held (in this browser only) until the
+        // second import arrives in a new tab, which then gets both articles
+        var pending = null;
+        try{ pending = JSON.parse(lsGet("cmp-pending") || "null"); }catch(e){}
+        if(pending && Date.now() - pending.t < 30*60*1000){
+          lsDel("cmp-pending");
+          article.value = String(pending.x || ""); articleUrl.value = safeUrl(pending.u); importedTitle = String(pending.ti || "");
+          articleB.value = String(d.x || ""); articleUrlB.value = safeUrl(d.u);
+          updateCount(); updateCountB();
+          importBanner.textContent = "Both articles imported. Article B: " + words.toLocaleString() + " words" + from + ". Check them, then compare.";
+        } else {
+          lsSet("cmp-pending", JSON.stringify({t: Date.now(), x: String(d.x||""), u: safeUrl(d.u), ti: String(d.t||"").slice(0,300)}));
+          article.value = String(d.x || ""); articleUrl.value = safeUrl(d.u); importedTitle = String(d.t || "").slice(0, 300);
+          updateCount();
+          importBanner.textContent = "Article A imported (" + words.toLocaleString() + " words" + from + "). Now open the second article and click Send to Provenance again. Both will open together in a new tab.";
+        }
+        importBanner.style.display = "block";
+        articlePanel.scrollIntoView({behavior:"smooth", block:"start"});
+        return;
+      }
+      article.value = String(d.x || "");
+      articleUrl.value = safeUrl(d.u);
+      importedTitle = String(d.t || "").slice(0, 300);
+      updateCount();
+      importBanner.textContent = "Imported " + words.toLocaleString() + " words" + from + ". Check it looks right, then run the audit.";
+      importBanner.style.display = "block";
+      articlePanel.scrollIntoView({behavior:"smooth", block:"start"});
+    }).catch(function(err){
+      showError("Couldn't import that article", (err && err.message) || String(err));
+    });
+    return true;
+  }
+
+  function firstLine(t){
+    var l = (String(t||"").split(/\n/).map(function(x){return x.trim();}).filter(Boolean)[0] || "Untitled article");
+    return l.length > 120 ? l.slice(0,117) + "…" : l;
+  }
+
+  // ---- mode: one article vs. compare two ----
+  var currentMode = "single";
+  var articleB = $("article-b"), articleUrlB = $("article-url-b"), wordcountB = $("wordcount-b");
+  var optCheck = $("opt-check");
+  optCheck.checked = lsGet("opt-check") === "1";
+  optCheck.addEventListener("change", function(){ lsSet("opt-check", optCheck.checked ? "1" : "0"); });
+  function setMode(m){
+    currentMode = (m === "compare") ? "compare" : "single";
+    lsSet("mode", currentMode);
+    document.querySelectorAll("#mode-tabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mode") === currentMode); });
+    var cmp = currentMode === "compare";
+    $("article-b-block").style.display = cmp ? "block" : "none";
+    $("label-a").textContent = cmp ? "Article A" : "The Article";
+    $("opt-compare-label").style.display = cmp ? "none" : "";
+    $("opt-dig-label").style.display = cmp ? "none" : "";
+    $("opt-check-label").style.display = cmp ? "none" : "";
+    setupB.style.display = (!cmp && optCompare.checked) ? "block" : "none";
+    analyzeBtn.textContent = cmp ? "Compare the Coverage" : "Run the Audit";
+  }
+  document.querySelectorAll("#mode-tabs button").forEach(function(b){
+    b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+  });
+  optCompare.addEventListener("change", function(){ if(currentMode === "compare") setupB.style.display = "none"; });
+  function updateCountB(){
+    var t = articleB.value.trim();
+    wordcountB.textContent = (t ? t.split(/\s+/).length : 0).toLocaleString() + " words · " + articleB.value.length.toLocaleString() + " chars";
+  }
+  articleB.addEventListener("input", updateCountB);
+  setMode(lsGet("mode") || "single");
+
+  // ---- coverage comparison ----
+  function buildCompareSystem(includeLoaded){
+    return [
+      "You are a media analyst comparing how two articles (Article A and Article B) cover what may be the same story.",
+      "Your job is NOT to decide which article is right or whether claims are true. Report only what each text provides, neutrally.",
+      "",
+      "For each article, count its statistical or quantitative factual claims (specific numbers, percentages, rates, counts, money figures, poll results, measured quantities) by how the writer attributed them:",
+      "  named = a specific identifiable source; vague = 'studies show', 'experts say' and similar; unsourced = no attribution.",
+      "For each article also estimate opinion_percentage (0-100, opinion/interpretation vs. verifiable fact) and assertiveness_percentage (0-100, 0 = heavily hedged, 100 = stated flat as fact).",
+      "Describe each article's framing in 1-2 neutral sentences: its angle, who or what it centers, what it emphasizes or puts first.",
+      includeLoaded ? "List up to 6 short loaded or charged phrases from each article, copied exactly." : "Return an empty 'loaded' array for each article.",
+      "",
+      "Then compare the facts:",
+      "  - 'shared': facts both articles report (up to 12). For each, copy the exact sentence from A ('quote_a') and from B ('quote_b'). Set 'consistent' to false if the articles give different numbers, dates, attributions, or characterizations of that fact, and explain the difference in 'difference' (else null).",
+      "  - 'only_a' / 'only_b': notable facts only one article reports (up to 8 each), with the exact sentence ('quote') and a short neutral 'note' on why a reader might want to know it is missing from the other.",
+      "Set 'same_story' to false if the articles are clearly about different events, and say so in 'story'.",
+      "",
+      "STRICT RULES: every quote must be copied verbatim from the named article. Never invent facts, quotes, or sources. Do not use outside knowledge.",
+      "",
+      "Return ONLY valid JSON (no markdown, no code fences) in EXACTLY this shape:",
+      '{"same_story":true,"story":"one neutral line describing the story","verdict":"one neutral sentence on how the coverage differs","a":{"summary":"one sentence on sourcing and tone","framing":"...","opinion_percentage":0,"assertiveness_percentage":0,"named":0,"vague":0,"unsourced":0,"loaded":["..."]},"b":{"summary":"...","framing":"...","opinion_percentage":0,"assertiveness_percentage":0,"named":0,"vague":0,"unsourced":0,"loaded":["..."]},"shared":[{"fact":"...","quote_a":"...","quote_b":"...","consistent":true,"difference":null}],"only_a":[{"fact":"...","quote":"...","note":"..."}],"only_b":[{"fact":"...","quote":"...","note":"..."}]}'
+    ].join("\n");
+  }
+  function sideLabels(urlA, urlB){
+    var a = hostOf(urlA) || "Article A", b = hostOf(urlB) || "Article B";
+    if(a === b){ a += " (A)"; b += " (B)"; }
+    return [a, b];
+  }
+  function runCoverageCompare(prov, key, model, textA){
+    var textB = articleB.value.trim();
+    if(textB.length < 40){ showError("Missing Article B","Paste the second article into the Article B box."); articleB.focus(); return; }
+    var urlA = safeUrl(articleUrl.value.trim()), urlB = safeUrl(articleUrlB.value.trim());
+    var labels = sideLabels(urlA, urlB);
+    var msg = "ARTICLE A (" + labels[0] + "):\n\n" + textA + "\n\n==========\n\nARTICLE B (" + labels[1] + "):\n\n" + textB;
+    setBusy(true, "Comparing the coverage…");
+    callProvider(prov, key, model, msg, buildCompareSystem(optLoaded.checked)).then(function(raw){
+      var data = parseModelJSON(raw);
+      data._type = "compare";
+      data._labelA = labels[0]; data._labelB = labels[1];
+      data._urlA = urlA; data._urlB = urlB;
+      renderCompare(data, textA, textB);
+      setBusy(false);
+      saveHistory({type:"compare", model: model, url: urlA, urlB: urlB,
+        title: firstLine(textA) + "  ↔  " + firstLine(textB), data: data, text: textA, textB: textB});
+    }).catch(function(err){ handleErr(err); });
+  }
+  function pctBar(label, v, cls){
+    v = Math.max(0, Math.min(100, parseInt(v,10) || 0));
+    return '<div class="bar-row">'+label+' '+v+'%<div class="bar '+(cls||"")+'"><i style="width:'+v+'%"></i></div></div>';
+  }
+  function sideCard(side, label, url, tagText){
+    side = side || {};
+    var n = +side.named||0, v = +side.vague||0, u = +side.unsourced||0;
+    var h = '<div class="cmp-side">';
+    h += '<div class="side-tag">'+tagText+'</div><h3>'+esc(label)+'</h3>';
+    if(url) h += '<div class="meta"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a></div>';
+    if(side.summary) h += '<p>'+esc(side.summary)+'</p>';
+    if(side.framing) h += '<p class="framing"><b>Framing:</b> '+esc(side.framing)+'</p>';
+    h += '<div class="mini-tally"><div><b>'+(n+v+u)+'</b><span>Stats</span></div><div><b class="pct-g">'+n+'</b><span>Named</span></div><div><b class="pct-a">'+v+'</b><span>Vague</span></div><div><b class="pct-r">'+u+'</b><span>No source</span></div></div>';
+    h += pctBar("Opinion", side.opinion_percentage) + pctBar("Assertive", side.assertiveness_percentage, "assert");
+    if(Array.isArray(side.loaded) && side.loaded.length){
+      h += '<div class="examples-row" style="margin-top:12px;">' + side.loaded.slice(0,6).map(function(p){ return '<span class="ex-pill assert">"'+esc(p)+'"</span>'; }).join("") + '</div>';
+    }
+    return h + '</div>';
+  }
+  function qLine(tag, quote, text){
+    if(!quote) return "";
+    var ok = quoteFound(quote, text);
+    return '<div class="q"><b>'+esc(tag)+'</b>"'+esc(quote)+'"'+(ok === false ? ' <span class="badge-unverified">quote not found verbatim</span>' : '')+'</div>';
+  }
+  function renderCompare(data, textA, textB, banner){
+    var la = data._labelA || "Article A", lb = data._labelB || "Article B";
+    var shared = Array.isArray(data.shared) ? data.shared : [];
+    var agree = shared.filter(function(f){ return f.consistent !== false; });
+    var conflict = shared.filter(function(f){ return f.consistent === false; });
+    var onlyA = Array.isArray(data.only_a) ? data.only_a : [], onlyB = Array.isArray(data.only_b) ? data.only_b : [];
+    var html = banner || "";
+    html += '<div class="verdict">';
+    html += '<div class="compare-head">Coverage comparison · '+esc(la)+' ↔ '+esc(lb)+'</div>';
+    html += '<p class="summary">'+esc(data.verdict || "Comparison complete.")+'</p>';
+    if(data.story) html += '<div class="meter-note" style="font-size:14px;">The story: '+esc(data.story)+'</div>';
+    if(data.same_story === false) html += '<div class="warnbox">These two articles look like they cover different stories, so the comparison below may not mean much.</div>';
+    html += '<div class="tally">' + cell(agree.length,"teal","Facts they agree on") + cell(conflict.length,"red","Facts they report differently") + cell(onlyA.length,"tot","Only in "+esc(la)) + cell(onlyB.length,"tot","Only in "+esc(lb)) + '</div>';
+    html += '</div>';
+
+    html += '<div class="cmp-cols">' + sideCard(data.a, la, data._urlA, "Article A") + sideCard(data.b, lb, data._urlB, "Article B") + '</div>';
+
+    html += '<div class="ledger-head">Reported Differently</div>';
+    if(!conflict.length) html += '<div class="empty">The facts both articles report are reported consistently.</div>';
+    conflict.forEach(function(f){
+      html += '<div class="fact-card conflict"><div class="fact">'+esc(f.fact||"")+'</div>';
+      if(f.difference) html += '<div class="diff">'+esc(f.difference)+'</div>';
+      html += qLine(la, f.quote_a, textA) + qLine(lb, f.quote_b, textB) + '</div>';
+    });
+
+    html += '<div class="ledger-head">Where They Agree</div>';
+    if(!agree.length) html += '<div class="empty">No shared facts found.</div>';
+    agree.forEach(function(f){
+      html += '<div class="fact-card"><div class="fact">'+esc(f.fact||"")+'</div>' + qLine(la, f.quote_a, textA) + qLine(lb, f.quote_b, textB) + '</div>';
+    });
+
+    html += '<div class="cmp-cols">';
+    [[onlyA, la, textA], [onlyB, lb, textB]].forEach(function(col){
+      html += '<div><div class="ledger-head" style="margin-top:20px;">Only in '+esc(col[1])+'</div>';
+      if(!col[0].length) html += '<div class="empty">Nothing notable that the other article leaves out.</div>';
+      col[0].forEach(function(f){
+        html += '<div class="fact-card only"><div class="fact">'+esc(f.fact||"")+'</div>' + qLine("", f.quote, col[2]) + (f.note ? '<div class="note">'+esc(f.note)+'</div>' : '') + '</div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="result-actions"><button id="btnShare">Copy share link</button><button id="btnMarkdown">Export Markdown</button><button id="btnPdf">Export PDF</button></div>';
+    results.innerHTML = html;
+    $("btnShare").addEventListener("click", function(){ doShare(data); });
+    $("btnMarkdown").addEventListener("click", function(){ doMarkdown(data); });
+    $("btnPdf").addEventListener("click", function(){ window.print(); });
+    results.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function buildCompareMarkdown(d){
+    var la = d._labelA || "Article A", lb = d._labelB || "Article B";
+    var md = "# Provenance Coverage Comparison\n\n_Generated " + new Date().toLocaleString() + " · plumblines.org_\n\n";
+    md += "**" + la + "** ↔ **" + lb + "**\n\n";
+    if(d.story) md += "**The story:** " + d.story + "\n\n";
+    if(d.verdict) md += "## Verdict\n\n" + d.verdict + "\n\n";
+    [["a", la, d._urlA], ["b", lb, d._urlB]].forEach(function(x){
+      var s = d[x[0]] || {};
+      md += "## " + x[1] + "\n\n";
+      if(x[2]) md += x[2] + "\n\n";
+      if(s.summary) md += s.summary + "\n\n";
+      if(s.framing) md += "- **Framing:** " + s.framing + "\n";
+      md += "- **Stats:** " + ((+s.named||0)+(+s.vague||0)+(+s.unsourced||0)) + " (named " + (+s.named||0) + ", vague " + (+s.vague||0) + ", no source " + (+s.unsourced||0) + ")\n";
+      md += "- **Opinion:** " + (s.opinion_percentage||0) + "% · **Assertive:** " + (s.assertiveness_percentage||0) + "%\n";
+      if(s.loaded && s.loaded.length) md += "- **Loaded phrases:** " + s.loaded.map(function(p){return '"'+p+'"';}).join(", ") + "\n";
+      md += "\n";
+    });
+    var shared = d.shared || [];
+    var conflict = shared.filter(function(f){ return f.consistent === false; });
+    var agree = shared.filter(function(f){ return f.consistent !== false; });
+    function facts(title, arr, withQuotes){
+      if(!arr.length) return;
+      md += "## " + title + "\n\n";
+      arr.forEach(function(f){
+        md += "- **" + (f.fact||"") + "**\n";
+        if(f.difference) md += "  - Difference: " + f.difference + "\n";
+        if(withQuotes){ if(f.quote_a) md += "  - " + la + ': "' + f.quote_a + '"\n'; if(f.quote_b) md += "  - " + lb + ': "' + f.quote_b + '"\n'; }
+        if(f.quote) md += '  - "' + f.quote + '"\n';
+        if(f.note) md += "  - " + f.note + "\n";
+      });
+      md += "\n";
+    }
+    facts("Reported differently", conflict, true);
+    facts("Where they agree", agree, true);
+    facts("Only in " + la, d.only_a || [], false);
+    facts("Only in " + lb, d.only_b || [], false);
+    md += "---\n_Provenance reports only what the articles themselves provide. It does not decide which is right. plumblines.org_\n";
+    return md;
+  }
+
+  // ---- history & outlet scorecards (stored only in this browser) ----
+  var HIST_KEY = "prov-history", HIST_MAX = 300;
+  var histPanel = $("history-panel"), histBody = $("history-body"), histCount = $("history-count");
+  function histOn(){ return lsGet("hist-on") !== "0"; }
+  function loadHistory(){ try{ var h = JSON.parse(lsGet(HIST_KEY) || "[]"); return Array.isArray(h) ? h : []; }catch(e){ return []; } }
+  function storeHistory(list){
+    // if browser storage is full, drop saved article text from the oldest entries first, then whole entries
+    for(var attempt=0; attempt<400; attempt++){
+      try{ window.localStorage.setItem(HIST_KEY, JSON.stringify(list)); return true; }
+      catch(e){
+        var stripped = false;
+        for(var i=list.length-1; i>=0; i--){ if(list[i].text || list[i].textB){ delete list[i].text; delete list[i].textB; stripped = true; break; } }
+        if(!stripped){ if(list.length <= 1) return false; list.pop(); }
+      }
+    }
+    return false;
+  }
+  function saveHistory(entry){
+    if(!histOn()) return;
+    entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    if(entry.data) entry.data._histId = entry.id;
+    entry.t = Date.now();
+    entry.outlet = hostOf(entry.url) || "";
+    if(entry.type === "compare") entry.outletB = hostOf(entry.urlB) || "";
+    var list = loadHistory();
+    list.unshift(entry);
+    if(list.length > HIST_MAX) list.length = HIST_MAX;
+    storeHistory(list);
+    renderHistory();
+  }
+  function updateHistoryData(id, data){
+    var list = loadHistory(), changed = false;
+    list.forEach(function(e){ if(e.id === id){ e.data = data; changed = true; } });
+    if(changed){ storeHistory(list); renderHistory(); }
+  }
+  function countsOf(entry){
+    // returns one row per outlet this entry contributes: {outlet, named, vague, unsourced, opin, assert}
+    var rows = [];
+    if(entry.type === "compare"){
+      ["a","b"].forEach(function(k, i){
+        var s = (entry.data && entry.data[k]) || {};
+        rows.push({outlet: (i ? entry.outletB : entry.outlet) || "", named:+s.named||0, vague:+s.vague||0, unsourced:+s.unsourced||0,
+          opin:+s.opinion_percentage||0, assert:+s.assertiveness_percentage||0});
+      });
+    } else {
+      var c = {named:0, vague:0, unsourced:0};
+      ((entry.data && entry.data.claims) || []).forEach(function(x){ var s = x.sourcing; if(c[s] === undefined) s = "unsourced"; c[s]++; });
+      rows.push({outlet: entry.outlet || "", named:c.named, vague:c.vague, unsourced:c.unsourced,
+        opin:+(entry.data && entry.data.opinion_percentage)||0, assert:+(entry.data && entry.data.assertiveness_percentage)||0});
+    }
+    return rows;
+  }
+  function scorecards(list){
+    var by = {};
+    list.forEach(function(e){
+      countsOf(e).forEach(function(r){
+        if(!r.outlet) return; // scorecards need a URL to know the outlet
+        var o = by[r.outlet] || (by[r.outlet] = {outlet:r.outlet, n:0, named:0, vague:0, unsourced:0, opin:0, assert:0});
+        o.n++; o.named += r.named; o.vague += r.vague; o.unsourced += r.unsourced; o.opin += r.opin; o.assert += r.assert;
+      });
+    });
+    return Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return b.n - a.n || a.outlet.localeCompare(b.outlet); });
+  }
+  function pct(part, whole){ return whole ? Math.round(100*part/whole) + "%" : "—"; }
+  function fmtDate(t){ try{ return new Date(t).toLocaleDateString(undefined,{month:"short", day:"numeric", year:"2-digit"}); }catch(e){ return ""; } }
+  function renderHistory(){
+    var list = loadHistory();
+    histCount.textContent = list.length + " saved";
+    var h = '<div class="hist-toolbar"><label class="check"><input type="checkbox" id="hist-on"'+(histOn()?' checked':'')+'> Save my audits on this device</label>'
+          + '<div class="btns"><button class="mini-btn" id="hist-export">Export</button><button class="mini-btn danger" id="hist-clear">Clear all</button></div></div>';
+    h += '<div class="hint" style="margin:-6px 0 14px;">History never leaves this browser. Scorecards group audits by the article URL\'s website, so add the URL (the bookmarklet does it for you).</div>';
+    var sc = scorecards(list);
+    h += '<div class="hist-sub">Outlet scorecards</div>';
+    if(!sc.length){
+      h += '<div class="hist-empty">No scorecards yet. Audit a few articles with their URLs and each outlet\'s sourcing record builds up here.</div>';
+    } else {
+      h += '<table class="score"><thead><tr><th>Outlet</th><th class="num">Audits</th><th class="num">Stats</th><th class="num">Named</th><th class="num">Vague</th><th class="num">No source</th><th class="num">Avg opinion</th><th class="num">Avg assertive</th></tr></thead><tbody>';
+      sc.forEach(function(o){
+        var tot = o.named + o.vague + o.unsourced;
+        h += '<tr><td>'+esc(o.outlet)+'</td><td class="num">'+o.n+'</td><td class="num">'+tot+'</td>'
+           + '<td class="num pct-g">'+pct(o.named,tot)+'</td><td class="num pct-a">'+pct(o.vague,tot)+'</td><td class="num pct-r">'+pct(o.unsourced,tot)+'</td>'
+           + '<td class="num">'+Math.round(o.opin/o.n)+'%</td><td class="num">'+Math.round(o.assert/o.n)+'%</td></tr>';
+      });
+      h += '</tbody></table>';
+      h += '<div class="hint" style="margin:-10px 0 14px;">A handful of audits is an anecdote, not a record. Read outlets with fewer than about 10 audits loosely.</div>';
+    }
+    h += '<div class="hist-sub">Recent audits</div>';
+    if(!list.length) h += '<div class="hist-empty">Nothing saved yet.</div>';
+    list.slice(0, 50).forEach(function(e){
+      var r = countsOf(e), stats = r.reduce(function(a,x){ return a + x.named + x.vague + x.unsourced; }, 0);
+      var src = e.type === "compare" ? ((e.outlet||"A") + " ↔ " + (e.outletB||"B")) : (e.outlet || "no URL");
+      h += '<div class="hist-row"><span class="when">'+fmtDate(e.t)+'</span><span class="what">'+(e.type==="compare"?'<b>Compare:</b> ':'')+esc(e.title||"Untitled")+'<small>'+esc(src)+' · '+stats+' stats</small></span>'
+         + '<button class="mini-btn" data-open="'+esc(e.id)+'">Open</button><button class="mini-btn danger" data-del="'+esc(e.id)+'" title="Delete">×</button></div>';
+    });
+    if(list.length > 50) h += '<div class="hint">Showing the 50 most recent of '+list.length+'. Export to get them all.</div>';
+    histBody.innerHTML = h;
+
+    $("hist-on").addEventListener("change", function(){ lsSet("hist-on", this.checked ? "1" : "0"); });
+    $("hist-export").addEventListener("click", function(){
+      downloadFile("provenance-history-" + new Date().toISOString().slice(0,10) + ".json", JSON.stringify(loadHistory(), null, 1), "application/json");
+    });
+    $("hist-clear").addEventListener("click", function(){
+      if(!window.confirm("Delete all " + loadHistory().length + " saved audits from this browser? This can't be undone.")) return;
+      lsDel(HIST_KEY); renderHistory(); toast("History cleared");
+    });
+    histBody.querySelectorAll("[data-open]").forEach(function(b){ b.addEventListener("click", function(){ openHistory(b.getAttribute("data-open")); }); });
+    histBody.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){
+      var id = b.getAttribute("data-del");
+      storeHistory(loadHistory().filter(function(e){ return e.id !== id; }));
+      renderHistory();
+    }); });
+  }
+  function openHistory(id){
+    var e = loadHistory().filter(function(x){ return x.id === id; })[0];
+    if(!e) return;
+    clearError();
+    var note = '<div class="from-history">From your history · ' + esc(new Date(e.t).toLocaleString()) + ' · ' + esc(e.model || "") + (e.text ? "" : " · article text not kept, so quotes can't be re-checked") + '</div>';
+    if(e.type === "compare"){ renderCompare(e.data, e.text || "", e.textB || "", note); }
+    else { render(e.data, e.text || ""); results.insertAdjacentHTML("afterbegin", note); }
+  }
+  renderHistory();
+
   // boot
-  tryLoadShared();
+  if(!tryImport()) tryLoadShared();
 
   // ---- opt-in reader tally (counts only those who click) ----
   // Uses Abacus by Jason Cameron — free, no-auth public counter service.
