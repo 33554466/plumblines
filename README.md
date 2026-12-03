@@ -63,7 +63,7 @@ Provenance supports four providers. You only need one.
 | **Anthropic (Claude)** | ❌ No — pay as you go | [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) |
 | **xAI (Grok)** | ❌ No — pay as you go | [console.x.ai](https://console.x.ai) |
 
-**For the truly-free path: use Google Gemini.** No payment method required.
+**For the truly-free path: use Google Gemini.** No payment method required. The free tier on gemini-3.8-flash allows only a small number of runs per day; gemini-3.5-flash-lite allows many more. Second-opinion mode uses two runs per article.
 
 For the paid providers, you typically add $5 of prepaid credit and a single article analysis costs a fraction of a cent — that's hundreds of articles before you need to top up.
 
