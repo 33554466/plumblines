@@ -440,6 +440,17 @@
   .hist-empty{font-style:italic;color:var(--ink-faint);font-size:14px;}
   .from-history{margin-top:24px;border:1px solid var(--ink-soft);background:var(--paper-2);padding:10px 14px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-soft);}
 
+  /* ---------- source check ---------- */
+  .check-box{margin-top:12px;border:1px solid var(--rule);border-left-width:4px;padding:10px 12px;background:var(--paper);font-size:14px;}
+  .check-box .ck-head{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;}
+  .check-box.supported{border-left-color:var(--green);} .check-box.supported .ck-head{color:var(--green);}
+  .check-box.differs{border-left-color:var(--red);} .check-box.differs .ck-head{color:var(--red);}
+  .check-box.not_found{border-left-color:var(--amber);} .check-box.not_found .ck-head{color:var(--amber);}
+  .check-box.unclear{border-left-color:var(--ink-faint);} .check-box.unclear .ck-head{color:var(--ink-soft);}
+  .check-box .says{font-style:italic;color:var(--ink-soft);margin-top:4px;}
+  .check-box a{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--blue);word-break:break-all;}
+  .check-note{font-family:"Spectral",serif;font-style:italic;font-size:13px;color:var(--ink-faint);margin-top:10px;}
+
   /* ---------- print / PDF ---------- */
   @media print{
     body{background:#fff!important;color:#000;font-size:11pt;}
@@ -582,6 +593,7 @@
       <label class="check"><input type="checkbox" id="opt-loaded" checked> Flag loaded language</label>
       <label class="check" id="opt-dig-label"><input type="checkbox" id="opt-dig" checked> Suggest ways to dig deeper</label>
       <label class="check" id="opt-compare-label"><input type="checkbox" id="opt-compare"> Second opinion (compare two models)</label>
+      <label class="check" id="opt-check-label" title="After the audit, searches the web to see whether each named source says what the article claims. Uses your provider's web search: slower, and some providers bill it extra."><input type="checkbox" id="opt-check"> Source check (searches the web)</label>
     </div>
 
     <div class="actions">
@@ -622,7 +634,8 @@
   </div>
 
   <footer class="colophon">
-    <div><b>PROVENANCE</b> reports only what the article itself provides. It does <b>not</b> verify whether a claim is true, and it does <b>not</b> hunt down sources on its own.</div>
+    <div><b>PROVENANCE</b> reports what the article itself provides. It does <b>not</b> decide whether a claim is true.</div>
+    <div><b>Source check</b> (optional) uses your AI provider's web search to see whether a named source says what the article claims. It can miss or misread a source, so follow its links before relying on it.</div>
     <div>A named source is not the same as a good source — a stat from a lobby group is still "sourced." Judgment is yours.</div>
     <div>"Dig deeper" suggestions are research starting points, not authoritative answers. Numbers from those sources should always be checked at the source itself.</div>
     <div style="margin-top:8px;">Runs entirely in your browser on your own AI key · nothing is stored or sent anywhere else.</div>
@@ -925,6 +938,142 @@
     if(prov==="google")    return callGoogle(key, model, text, system);
     if(prov==="xai")       return callXAI(key, model, text, system);
     return callOpenAI(key, model, text, system);
+  }
+
+  // ---- source check: web-search callers ----
+  // Each returns {text, sources:[{url,title}]}. Search runs on the provider's side with the reader's
+  // own key; Provenance itself still has no server.
+  function callSearch(prov, key, model, userMsg, system, maxSearches){
+    if(prov === "google")    return searchGoogle(key, model, userMsg, system);
+    if(prov === "anthropic") return searchAnthropic(key, model, userMsg, system, maxSearches);
+    return searchResponses(prov === "xai" ? "https://api.x.ai/v1/responses" : "https://api.openai.com/v1/responses", prov, key, model, userMsg, system);
+  }
+  function searchGoogle(key, model, userMsg, system){
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+    var gen = { maxOutputTokens: 32768 };
+    if(/^gemini-3/i.test(model)) gen.thinkingConfig = { thinkingLevel: "low" };
+    // no responseMimeType here: JSON mode has, at times, quietly switched search grounding off
+    return fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({
+      systemInstruction: { parts:[{ text: system }] },
+      contents: [{ role:"user", parts:[{ text: userMsg }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: gen
+    })}).then(handleHttp).then(function(data){
+      var cand = (data.candidates || [])[0];
+      if(!cand) throw new Error("Gemini returned no answer for the source check.");
+      var text = ((cand.content && cand.content.parts) || []).filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ""; }).join("");
+      var chunks = (cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || [];
+      return { text: text, sources: chunks.map(function(c){ return c.web ? {url:c.web.uri, title:c.web.title} : null; }).filter(Boolean) };
+    });
+  }
+  function searchAnthropic(key, model, userMsg, system, maxSearches){
+    var messages = [{ role:"user", content: userMsg }], sources = [];
+    function turn(n){
+      return fetch("https://api.anthropic.com/v1/messages", { method:"POST", headers:{
+        "Content-Type":"application/json", "x-api-key": key, "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      }, body: JSON.stringify({ model: model, max_tokens: 16000, system: system, messages: messages,
+        tools: [{ type:"web_search_20250305", name:"web_search", max_uses: maxSearches || 8 }] })
+      }).then(handleHttp).then(function(data){
+        (data.content || []).forEach(function(b){
+          if(b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.forEach(function(r){ if(r.url) sources.push({url:r.url, title:r.title}); });
+        });
+        // long searches can pause mid-turn; hand the partial turn back so Claude can continue
+        if(data.stop_reason === "pause_turn" && n < 3){
+          messages.push({ role:"assistant", content: data.content });
+          return turn(n+1);
+        }
+        var text = (data.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
+        return { text: text, sources: sources };
+      });
+    }
+    return turn(0);
+  }
+  function searchResponses(endpoint, prov, key, model, userMsg, system){
+    var body = { model: model, input: [{ role:"system", content: system }, { role:"user", content: userMsg }], tools: [{ type:"web_search" }] };
+    if(prov === "openai" && /^gpt-6/i.test(model)) body.reasoning = { effort: "low" };
+    return fetch(endpoint, { method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+key }, body: JSON.stringify(body) })
+      .then(handleHttp).then(function(data){
+        var text = "", sources = [];
+        (data.output || []).forEach(function(item){
+          if(item.type !== "message") return;
+          (item.content || []).forEach(function(c){
+            if(c.type === "output_text"){
+              text += c.text || "";
+              (c.annotations || []).forEach(function(a){ if(a.url) sources.push({url:a.url, title:a.title}); });
+            }
+          });
+        });
+        if(!text && typeof data.output_text === "string") text = data.output_text;
+        return { text: text, sources: sources };
+      });
+  }
+
+  var CHECK_LABEL = { supported:"Supported by the source", differs:"Source says something different", not_found:"Source not found", unclear:"Couldn't confirm" };
+  function isCheckable(c){ return c && (c.sourcing === "named" || (c.source_stated && c.source_stated !== "null")); }
+  function buildCheckSystem(){
+    return [
+      "You are a careful research assistant checking an article's sourcing.",
+      "Each claim below is a statistic that the article attributes to a named source. For each one, use web search to find that source, preferring the original document (the report, study, dataset, agency or company page) over news coverage of it.",
+      "Then decide whether the source actually says what the article claims:",
+      "  - \"supported\": you found the source and it contains the figure (small rounding is fine).",
+      "  - \"differs\": you found the source but its figure, date, scope or meaning differs from how the article presents it. Say exactly how.",
+      "  - \"not_found\": you could not find the source, or found it but it does not contain the figure.",
+      "  - \"unclear\": you found related material but cannot confirm either way.",
+      "RULES: Never guess. Only use \"supported\" when you found the figure in the source. Give the URL you actually used. 'source_says' is a short quote or close paraphrase of the relevant line from the source, under 25 words. Keep 'explanation' to one or two neutral sentences.",
+      "Return ONLY valid JSON (no markdown, no code fences, no commentary before or after) in exactly this shape:",
+      '{"checks":[{"id":0,"status":"supported|differs|not_found|unclear","source_found":"name of the page or document","url":"https://...","source_says":"...","explanation":"..."}]}'
+    ].join("\n");
+  }
+  function checkBox(k){
+    var st = CHECK_LABEL[k.status] ? k.status : "unclear";
+    var h = '<div class="check-box '+st+'"><div class="ck-head">Source check · '+esc(CHECK_LABEL[st])+'</div>';
+    if(k.explanation) h += '<div>'+esc(k.explanation)+'</div>';
+    if(k.source_says) h += '<div class="says">Source says: "'+esc(k.source_says)+'"</div>';
+    if(k.url) h += '<div style="margin-top:4px;"><a href="'+esc(k.url)+'" target="_blank" rel="noopener">'+esc(k.source_found || k.url)+'</a></div>';
+    return h + '</div>';
+  }
+  function startSourceCheck(data, articleText){
+    clearError();
+    var key = keyInput.value.trim(), prov = providerSel.value;
+    var model = modelSel.value === "__custom__" ? customModel.value.trim() : modelSel.value;
+    if(!key || !model){ $("setup").open = true; showError("Missing key", "Source check uses the provider in Setup. Enter your API key there first."); return; }
+    var claims = Array.isArray(data.claims) ? data.claims : [];
+    var targets = [];
+    claims.forEach(function(c, i){ if(isCheckable(c) && targets.length < 8) targets.push({id:i, c:c}); });
+    if(!targets.length){ showError("Nothing to check", "None of the claims name a source, so there's nothing to look up."); return; }
+    var skipped = claims.filter(isCheckable).length - targets.length;
+    var msg = "Claims to check:\n\n" + targets.map(function(t){
+      return JSON.stringify({ id: t.id, statistic: t.c.statistic, sentence_in_article: t.c.quote, source_as_stated: t.c.source_stated, link_in_article: t.c.url || null });
+    }).join("\n");
+    var btn = $("btnCheck"); if(btn) btn.disabled = true;
+    setBusy(true, "Checking " + targets.length + " named source" + (targets.length === 1 ? "" : "s") + " on the web… this can take a minute");
+    callSearch(prov, key, model, msg, buildCheckSystem(), Math.min(12, targets.length * 2)).then(function(res){
+      var parsed = parseModelJSON(res.text);
+      var checks = Array.isArray(parsed.checks) ? parsed.checks : [];
+      var byId = {};
+      checks.forEach(function(k){ byId[String(k.id)] = k; });
+      targets.forEach(function(t){
+        var k = byId[String(t.id)];
+        t.c._check = k ? {
+          status: CHECK_LABEL[k.status] ? k.status : "unclear",
+          source_found: String(k.source_found || "").slice(0, 200),
+          url: safeUrl(k.url),
+          source_says: String(k.source_says || "").slice(0, 300),
+          explanation: String(k.explanation || "").slice(0, 600)
+        } : { status: "unclear", explanation: "The model did not return a result for this claim." };
+      });
+      data._sourceCheck = { t: Date.now(), model: model,
+        note: "Source check by " + model + " using web search, " + new Date().toLocaleString() + ". It can miss or misread a source, so open the links." + (skipped > 0 ? " Checked the first 8 named sources; " + skipped + " more were not checked." : "") };
+      render(data, articleText);
+      setBusy(false);
+      if(data._histId) updateHistoryData(data._histId, data);
+    }).catch(function(err){
+      if(btn) btn.disabled = false;
+      handleErr(err);
+      var m = (err && err.message) || "";
+      if(/web.?search|tool/i.test(m)) showError("Source check failed", "This provider or model refused web search: " + m + " Try another model, or check that web search is enabled for your API account.");
+    });
   }
 
   function handleHttp(resp){
@@ -1238,6 +1387,11 @@
       + cell(counts.unsourced,"red","No source");
     if(loaded.length || true) tallyCells += cell(loaded.length,"purple","Loaded phrases");
     if(compared) tallyCells += cell(bothCount,"teal","Both models agree");
+    if(data._sourceCheck){
+      var ckS = 0, ckD = 0;
+      claims.forEach(function(c){ if(c._check){ if(c._check.status === "supported") ckS++; else if(c._check.status === "differs") ckD++; } });
+      tallyCells += cell(ckS,"green","Sources confirm") + cell(ckD,"red","Sources differ");
+    }
     html += '<div class="tally">'+tallyCells+'</div>';
     html += '</div>'; // /verdict
 
@@ -1291,6 +1445,7 @@
         }
         html += '</div>';
         if(c.note){ html += '<div class="note">'+ esc(c.note) +'</div>'; }
+        if(c._check){ html += checkBox(c._check); }
         if(articleText && c._hl){ html += '<a class="jump" data-jump="'+c._hl+'">Show in article ↑</a>'; }
         html += '</div>';
       });
@@ -1346,6 +1501,7 @@
           + '<button id="btnShare">Copy share link</button>'
           + '<button id="btnMarkdown">Export Markdown</button>'
           + '<button id="btnPdf">Export PDF</button>'
+          + (!data._sourceCheck && claims.some(isCheckable) ? '<button id="btnCheck">Check sources on the web</button>' : '')
           + '</div>';
 
     results.innerHTML = html;
@@ -1355,6 +1511,11 @@
     if(btnShare) btnShare.addEventListener("click", function(){ doShare(data); });
     if(btnMd)    btnMd.addEventListener("click",    function(){ doMarkdown(data); });
     if(btnPdf)   btnPdf.addEventListener("click",   function(){ window.print(); });
+    var btnCheck = $("btnCheck");
+    if(btnCheck) btnCheck.addEventListener("click", function(){ startSourceCheck(data, articleText); });
+    if(data._sourceCheck && data._sourceCheck.note){
+      var ra = $("result-actions"); if(ra) ra.insertAdjacentHTML("beforebegin", '<div class="check-note">'+esc(data._sourceCheck.note)+'</div>');
+    }
 
     // marked article <-> cards
     var mt = $("marked-text");
@@ -1508,6 +1669,11 @@
       if(c.url) md += '- **Link in text:** ' + c.url + '\n';
       if(c.quote) md += '- **Quote:** "' + c.quote + '"\n';
       if(c.note) md += '- **Note:** ' + c.note + '\n';
+      if(c._check){
+        md += '- **Source check:** ' + (CHECK_LABEL[c._check.status] || c._check.status) + (c._check.explanation ? ' — ' + c._check.explanation : '') + '\n';
+        if(c._check.source_says) md += '  - Source says: "' + c._check.source_says + '"\n';
+        if(c._check.url) md += '  - ' + c._check.url + '\n';
+      }
       if(compared && c._disagreements && c._disagreements.length){
         c._disagreements.forEach(function(d){ md += '- **Disagreement:** ' + d + '\n'; });
       }
@@ -1589,6 +1755,7 @@
         render(data, text);
         setBusy(false);
         saveHistory({type:"single", model: modelA, url: meta.url, title: meta.title, data: data, text: text});
+        if(optCheck.checked) startSourceCheck(data, text);
       }).catch(function(err){ handleErr(err); });
       return;
     }
@@ -1609,6 +1776,7 @@
       render(merged, text);
       setBusy(false);
       saveHistory({type:"single", model: modelA+" + "+modelB, url: meta.url, title: meta.title, data: merged, text: text});
+      if(optCheck.checked) startSourceCheck(merged, text);
     }).catch(function(err){ handleErr(err); });
   });
 
@@ -1761,6 +1929,9 @@
   // ---- mode: one article vs. compare two ----
   var currentMode = "single";
   var articleB = $("article-b"), articleUrlB = $("article-url-b"), wordcountB = $("wordcount-b");
+  var optCheck = $("opt-check");
+  optCheck.checked = lsGet("opt-check") === "1";
+  optCheck.addEventListener("change", function(){ lsSet("opt-check", optCheck.checked ? "1" : "0"); });
   function setMode(m){
     currentMode = (m === "compare") ? "compare" : "single";
     lsSet("mode", currentMode);
@@ -1770,6 +1941,7 @@
     $("label-a").textContent = cmp ? "Article A" : "The Article";
     $("opt-compare-label").style.display = cmp ? "none" : "";
     $("opt-dig-label").style.display = cmp ? "none" : "";
+    $("opt-check-label").style.display = cmp ? "none" : "";
     setupB.style.display = (!cmp && optCompare.checked) ? "block" : "none";
     analyzeBtn.textContent = cmp ? "Compare the Coverage" : "Run the Audit";
   }
@@ -1963,6 +2135,7 @@
   function saveHistory(entry){
     if(!histOn()) return;
     entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    if(entry.data) entry.data._histId = entry.id;
     entry.t = Date.now();
     entry.outlet = hostOf(entry.url) || "";
     if(entry.type === "compare") entry.outletB = hostOf(entry.urlB) || "";
@@ -1971,6 +2144,11 @@
     if(list.length > HIST_MAX) list.length = HIST_MAX;
     storeHistory(list);
     renderHistory();
+  }
+  function updateHistoryData(id, data){
+    var list = loadHistory(), changed = false;
+    list.forEach(function(e){ if(e.id === id){ e.data = data; changed = true; } });
+    if(changed){ storeHistory(list); renderHistory(); }
   }
   function countsOf(entry){
     // returns one row per outlet this entry contributes: {outlet, named, vague, unsourced, opin, assert}

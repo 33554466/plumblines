@@ -17,7 +17,13 @@ Provenance is a single self-contained HTML page that takes an article you paste 
 - **Rhetorical Cargo** — loaded language flagged with a category (intensifier, dismissive, euphemism, charged framing, etc.) and a short neutral note on what work the phrase is doing.
 - **Dig Deeper** — research directions a curious reader could pursue for broader context, with named, authoritative starting-point sources (Pew, BLS, OECD, FRED, etc.) rendered as search links.
 
+- **The Article, Marked** — the article text with each claim's sentence highlighted by sourcing and loaded phrases underlined. Click a highlight to jump to its card.
+
 It then offers:
+- **Source check** (optional) — uses your provider's web search to find each named source and report whether it actually says what the article claims: *supported*, *says something different*, *not found*, or *couldn't confirm*, with the link it used.
+- **Compare two articles** — paste two articles on the same story to see the facts they report differently, where they agree, what each leaves out, and how each frames it.
+- **History and outlet scorecards** — every audit is saved in your browser only. Scorecards group audits by the article's website and build up each outlet's sourcing record over time.
+- A **Send to Provenance bookmarklet** — one click on any news page opens Provenance with the article already pasted in.
 - A **shareable link** that encodes the full analysis in the URL (no server, no account, no tracking).
 - **Markdown** export for keeping a record or sharing as a document.
 - **PDF** export via the browser's print dialog.
@@ -29,9 +35,8 @@ It then offers:
 
 This part is important. Provenance is deliberately scoped to be honest about what it can and can't do.
 
-- It does **not** verify whether any claim is true.
-- It does **not** hunt down sources on the open web.
-- It reports **only** what the article itself provides.
+- It does **not** decide whether any claim is true.
+- By default it reports **only** what the article itself provides. The optional **source check** looks up named sources on the web, but it is an AI reading search results: it can miss or misread a source, so open its links before relying on it.
 
 A named source is not the same as a good source — a statistic from a lobby group is still "sourced." Provenance tells you the writer named someone; the judgment about whether that someone is credible is yours.
 
@@ -74,10 +79,12 @@ For the paid providers, you typically add $5 of prepaid credit and a single arti
 1. Visit [plumblines.org](https://plumblines.org).
 2. In the **Setup** panel, pick a provider, paste your API key.
    - Optionally tick "Remember this key on this device" so you don't have to paste it again.
-3. Paste the article text into the box. (Select the article body on the original page, copy, paste here.)
+3. Paste the article text into the box, or use the **Send to Provenance** bookmarklet (drag it from the *one-click import* section to your bookmarks bar). Adding the article URL labels your history and scorecards.
 4. Optionally:
    - Toggle **Flag loaded language** and **Suggest ways to dig deeper** (both on by default).
    - Tick **Second opinion** to compare two different models on the same article.
+   - Tick **Source check** to look up each named source on the web after the audit (slower; some providers bill web searches extra).
+   - Or switch to **Compare two articles** at the top of the panel.
 5. Click **Run the Audit** (or press Cmd/Ctrl + Enter).
 
 After the audit renders, you can **Copy share link**, **Export Markdown**, or **Export PDF** at the bottom.
@@ -89,6 +96,9 @@ After the audit renders, you can **Copy share link**, **Export Markdown**, or **
 - Your **API key** is stored only in your browser's `localStorage` (and only if you tick "Remember"). It is sent only to the AI provider's API. It never touches a server I control.
 - The **article text** you paste is sent only to the AI provider you chose. It is *not* included in shareable links.
 - Shareable links contain only the **analysis result**, encoded into the URL fragment (the part after the `#`). URL fragments are never sent to web servers — they exist only in your browser.
+- **History** is kept in your browser's `localStorage` only. Turn it off, export it, or clear it from the *Your history* panel.
+- The **bookmarklet** passes article text in the URL fragment, which is never sent to a server, and Provenance removes it from your browser history as soon as it loads.
+- **Source check** sends the claims (not the whole article) to your chosen AI provider, which runs the web searches on its side.
 - There is **no automatic analytics, no telemetry, no tracking, no account system, no cookies**. Visits are not counted by default.
 - There is one **opt-in tally** at the bottom of the page — if you click "I read here," your browser makes a single anonymous request to a free public counter service (Abacus) which increments and returns a running total. No personal data is sent. No cookies are set. The only thing stored locally is a flag so the button doesn't reappear on your next visit.
 
