@@ -517,29 +517,30 @@
   // ---- provider/model registry ----
   var MODELS = {
     google: [
-      {id:"gemini-2.5-flash", label:"gemini-2.5-flash  (free tier · recommended)"},
-      {id:"gemini-2.5-pro",   label:"gemini-2.5-pro  (stronger)"},
-      {id:"__custom__",       label:"Custom…"}
+      {id:"gemini-3.8-flash",       label:"gemini-3.8-flash  (free tier · recommended)"},
+      {id:"gemini-3.5-flash-lite",  label:"gemini-3.5-flash-lite  (free tier · more daily runs)"},
+      {id:"gemini-3.1-pro-preview", label:"gemini-3.1-pro-preview  (stronger · paid only)"},
+      {id:"__custom__",             label:"Custom…"}
     ],
     openai: [
-      {id:"gpt-4o-mini", label:"gpt-4o-mini  (cheapest)"},
-      {id:"gpt-4o",      label:"gpt-4o  (stronger)"},
-      {id:"__custom__",  label:"Custom…"}
+      {id:"gpt-6-luna",    label:"gpt-6-luna  (cheapest)"},
+      {id:"gpt-6.1-terra", label:"gpt-6.1-terra  (stronger)"},
+      {id:"__custom__",    label:"Custom…"}
     ],
     anthropic: [
-      {id:"claude-haiku-4-5-20251001", label:"claude-haiku-4-5  (cheapest)"},
-      {id:"claude-sonnet-4-6",         label:"claude-sonnet-4-6  (stronger)"},
-      {id:"__custom__",                label:"Custom…"}
+      {id:"claude-haiku-5-5",  label:"claude-haiku-5-5  (cheapest)"},
+      {id:"claude-sonnet-5-5", label:"claude-sonnet-5-5  (stronger)"},
+      {id:"__custom__",        label:"Custom…"}
     ],
     xai: [
-      {id:"grok-4-fast",      label:"grok-4-fast  (cheaper)"},
-      {id:"grok-4",           label:"grok-4  (stronger)"},
-      {id:"__custom__",       label:"Custom…"}
+      {id:"grok-4.3",   label:"grok-4.3  (cheaper)"},
+      {id:"grok-4.7",   label:"grok-4.7  (stronger)"},
+      {id:"__custom__", label:"Custom…"}
     ]
   };
 
   var HINTS = {
-    google:    'Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. <b>Free tier available — no payment method required for the daily-limited free use.</b>',
+    google:    'Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. <b>Free tier available — no payment method required for the daily-limited free use.</b> Flash allows only a few free runs a day; Flash-Lite allows many more. Second-opinion mode uses two runs.',
     openai:    'Get a key from <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a>. Pay-as-you-go; add ~$5 of credit and a typical article costs a fraction of a cent.',
     anthropic: 'Get a key from <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic</a>. Pay-as-you-go; add ~$5 of credit and a typical article costs a fraction of a cent.',
     xai:       'Get a key from <a href="https://console.x.ai" target="_blank" rel="noopener">xAI Console</a>. Pay-as-you-go, no free tier.'
@@ -710,18 +711,23 @@
   }
 
   // ---- API callers ----
+  // Note on sampling: current reasoning models (GPT-6, Claude 5.x, Gemini 3.6+) reject or ignore
+  // a custom temperature, so it is only sent where the model still accepts it.
   function callOpenAI(key, model, articleText, system){
+    var body = {
+      model: model,
+      response_format: { type:"json_object" },
+      messages:[
+        { role:"system", content: system },
+        { role:"user", content: "Here is the article text to analyze:\n\n"+articleText }
+      ]
+    };
+    // GPT-6 models reason by default; low effort keeps an article audit fast and cheap.
+    if(/^gpt-6/i.test(model)) body.reasoning_effort = "low";
     return fetch("https://api.openai.com/v1/chat/completions",{
       method:"POST",
       headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+key },
-      body: JSON.stringify({
-        model: model, temperature: 0,
-        response_format: { type:"json_object" },
-        messages:[
-          { role:"system", content: system },
-          { role:"user", content: "Here is the article text to analyze:\n\n"+articleText }
-        ]
-      })
+      body: JSON.stringify(body)
     }).then(handleHttp).then(function(data){ return data.choices[0].message.content; });
   }
   function callAnthropic(key, model, articleText, system){
@@ -733,7 +739,8 @@
         "anthropic-dangerous-direct-browser-access":"true"
       },
       body: JSON.stringify({
-        model: model, max_tokens: 8000, temperature: 0, system: system,
+        // Claude 5.x thinks by default and its thinking counts toward max_tokens, so leave headroom.
+        model: model, max_tokens: 16000, system: system,
         messages:[{ role:"user", content: "Here is the article text to analyze:\n\n"+articleText }]
       })
     }).then(handleHttp).then(function(data){
@@ -742,33 +749,48 @@
   }
   function callGoogle(key, model, articleText, system){
     var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+    // Thinking tokens count toward maxOutputTokens on Gemini 3, so the ceiling is generous.
+    var gen = { responseMimeType: "application/json", maxOutputTokens: 32768 };
+    if(/^gemini-3/i.test(model)){
+      // Gemini 3 takes thinkingLevel (2.5 used thinkingBudget; mixing them errors). "low" is the
+      // lowest level every Gemini 3 text model accepts.
+      gen.thinkingConfig = { thinkingLevel: "low" };
+    } else {
+      gen.temperature = 0; // older custom models still accept it
+    }
     return fetch(url,{
       method:"POST",
       headers:{ "Content-Type":"application/json" },
       body: JSON.stringify({
         systemInstruction: { parts:[{ text: system }] },
         contents: [{ role:"user", parts:[{ text: "Here is the article text to analyze:\n\n"+articleText }] }],
-        generationConfig: { temperature: 0, responseMimeType: "application/json", maxOutputTokens: 8000 }
+        generationConfig: gen
       })
     }).then(handleHttp).then(function(data){
       var cands = data.candidates || [];
       if(!cands.length) throw new Error("Gemini returned no candidates (possibly blocked by safety filter).");
       var parts = (cands[0].content && cands[0].content.parts) || [];
-      return parts.map(function(p){return p.text||"";}).join("");
+      var text = parts.filter(function(p){ return !p.thought; }).map(function(p){return p.text||"";}).join("");
+      if(!text && cands[0].finishReason === "MAX_TOKENS")
+        throw new Error("Gemini ran out of output room before answering. Try a shorter article or a different model.");
+      return text;
     });
   }
   function callXAI(key, model, articleText, system){
+    var body = {
+      model: model, temperature: 0,
+      response_format: { type:"json_object" },
+      messages:[
+        { role:"system", content: system },
+        { role:"user", content: "Here is the article text to analyze:\n\n"+articleText }
+      ]
+    };
+    // Grok 4.3 and later always reason (4.7 defaults to high effort, which is slow); low keeps it quick.
+    if(/^grok-4\.[3-9](\b|$)/i.test(model)) body.reasoning_effort = "low";
     return fetch("https://api.x.ai/v1/chat/completions",{
       method:"POST",
       headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+key },
-      body: JSON.stringify({
-        model: model, temperature: 0,
-        response_format: { type:"json_object" },
-        messages:[
-          { role:"system", content: system },
-          { role:"user", content: "Here is the article text to analyze:\n\n"+articleText }
-        ]
-      })
+      body: JSON.stringify(body)
     }).then(handleHttp).then(function(data){ return data.choices[0].message.content; });
   }
   function callProvider(prov, key, model, text, system){
