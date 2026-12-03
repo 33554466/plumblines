@@ -350,6 +350,44 @@
     letter-spacing:.06em;color:var(--ink-faint);margin-top:10px;
   }
 
+  /* ---------- marked article view ---------- */
+  details.marked{margin-top:30px;border:1px solid var(--rule);background:rgba(255,252,245,.55);box-shadow:2px 2px 0 var(--shadow);}
+  details.marked>summary{list-style:none;cursor:pointer;padding:12px 18px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);}
+  details.marked>summary::-webkit-details-marker{display:none;}
+  details.marked>summary .chev{transition:transform .25s;}
+  details.marked[open]>summary .chev{transform:rotate(90deg);}
+  details.marked>summary .located{margin-left:auto;letter-spacing:.08em;color:var(--ink-faint);text-transform:none;}
+  .marked-legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 18px 0;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:var(--ink-soft);}
+  .marked-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .marked-legend i{display:inline-block;width:18px;height:10px;}
+  .marked-legend i.g{background:var(--green-bg);border-bottom:2px solid var(--green);}
+  .marked-legend i.a{background:var(--amber-bg);border-bottom:2px solid var(--amber);}
+  .marked-legend i.r{background:var(--red-bg);border-bottom:2px solid var(--red);}
+  .marked-legend i.p{border-bottom:2px solid var(--purple);height:6px;}
+  .marked-text{white-space:pre-wrap;font-family:"Spectral",serif;font-size:16px;line-height:1.75;padding:14px 18px 20px;max-height:560px;overflow:auto;}
+  .hl{cursor:pointer;padding:1px 0;border-bottom:2px solid transparent;transition:filter .12s;}
+  .hl:hover{filter:brightness(.93);}
+  .hl-named{background:var(--green-bg);border-bottom-color:var(--green);}
+  .hl-vague{background:var(--amber-bg);border-bottom-color:var(--amber);}
+  .hl-unsourced{background:var(--red-bg);border-bottom-color:var(--red);}
+  .ul-loaded{cursor:pointer;text-decoration:underline;text-decoration-color:var(--purple);text-decoration-thickness:2px;text-underline-offset:3px;}
+  .jump{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);cursor:pointer;margin-top:10px;display:inline-block;text-decoration:none;border-bottom:1px dotted var(--blue);}
+  .flash{animation:flash 1.4s ease;}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--red);}100%{box-shadow:0 0 0 0 transparent;}}
+
+  /* ---------- bookmarklet + url field ---------- */
+  .url-row{margin-bottom:12px;}
+  details.tool{margin-top:18px;border-top:1px solid var(--rule);}
+  details.tool>summary{list-style:none;cursor:pointer;padding:12px 0 4px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;}
+  details.tool>summary::-webkit-details-marker{display:none;}
+  details.tool>summary .chev{transition:transform .25s;}
+  details.tool[open]>summary .chev{transform:rotate(90deg);}
+  .tool-body{padding:8px 2px 4px;font-size:14.5px;color:var(--ink-soft);}
+  .tool-body ol{margin:8px 0 0 0;padding-left:20px;}
+  .tool-body li{margin-bottom:6px;}
+  a.bookmarklet{display:inline-block;font-family:"Fraunces",serif;font-weight:600;font-size:15px;background:var(--ink);color:var(--paper);text-decoration:none;padding:8px 18px;box-shadow:3px 3px 0 var(--red);cursor:grab;margin:6px 0;}
+  .import-banner{margin-bottom:12px;border:1px solid var(--teal);background:var(--teal-bg);color:var(--teal);padding:10px 14px;font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.04em;}
+
   /* ---------- print / PDF ---------- */
   @media print{
     body{background:#fff!important;color:#000;font-size:11pt;}
@@ -464,6 +502,10 @@
 
   <section class="panel" id="article-panel">
     <div class="panel-label">The Article</div>
+    <div id="import-banner" class="import-banner" style="display:none;"></div>
+    <div class="url-row">
+      <input type="text" id="article-url" placeholder="Article URL (optional · labels your history and outlet scorecards)" autocomplete="off" spellcheck="false">
+    </div>
     <textarea id="article" placeholder="Paste the full text of the article here. (Tip: select all the article body text on the page, copy, and paste it in.)"></textarea>
     <div class="counter">
       <span id="wordcount">0 words</span>
@@ -481,6 +523,20 @@
     </div>
     <div class="status" id="status"></div>
     <div id="errslot"></div>
+
+    <details class="tool" id="bookmarklet-tool">
+      <summary><span class="chev">▶</span> Skip the copy-paste · one-click import</summary>
+      <div class="tool-body">
+        Drag this button to your browser's bookmarks bar:<br>
+        <a class="bookmarklet" id="bookmarklet" href="#" title="Drag me to your bookmarks bar">Send to Provenance</a>
+        <ol>
+          <li>Open any news article and click <b>Send to Provenance</b> in your bookmarks bar.</li>
+          <li>Provenance opens in a new tab with the article already pasted in. Select text first if you only want part of the page.</li>
+          <li>Works on paywalled sites you're signed in to. The text goes straight from that tab to this one. No server sees it.</li>
+        </ol>
+        <div class="hint">Bookmarks bar hidden? Press Ctrl+Shift+B (Cmd+Shift+B on Mac). Bookmarklets don't work well on phones.</div>
+      </div>
+    </details>
   </section>
 
   <div id="results"></div>
@@ -938,6 +994,85 @@
     return out;
   }
 
+  // ---- marked article view: locate quotes in the original text ----
+  // Builds a normalized copy of the text (lowercase, straight quotes, collapsed spaces) plus a map
+  // from each normalized character back to its index in the original, so a match found in the
+  // normalized copy can be highlighted in the original.
+  function normMap(text){
+    var out = "", map = [], prevSpace = false;
+    for(var i=0; i<text.length; i++){
+      var c = text[i];
+      if(/\s/.test(c)){
+        if(prevSpace || out.length===0) continue;
+        c = " "; prevSpace = true;
+      } else {
+        prevSpace = false;
+        if(c==="‘"||c==="’") c = "'";
+        else if(c==="“"||c==="”") c = '"';
+      }
+      var lc = c.toLowerCase();
+      for(var j=0; j<lc.length; j++){ out += lc[j]; map.push(i); }
+    }
+    return {s: out, map: map};
+  }
+  function locate(needle, nm, fromIdx){
+    var q = norm(needle);
+    if(q.length < 3) return null;
+    var idx = nm.s.indexOf(q, fromIdx||0), len = q.length;
+    if(idx === -1 && fromIdx) idx = nm.s.indexOf(q);
+    if(idx === -1 && q.length > 40){
+      var chunk = q.slice(5, q.length-5);
+      idx = nm.s.indexOf(chunk); len = chunk.length;
+    }
+    if(idx === -1) return null;
+    return {start: nm.map[idx], end: nm.map[idx+len-1]+1, nIdx: idx};
+  }
+  var SEVERITY = {named:1, vague:2, unsourced:3};
+  function buildMarked(articleText, claims, loaded){
+    var nm = normMap(articleText);
+    var ranges = [], locatedClaims = 0;
+    claims.forEach(function(c, i){
+      if(!c.quote) return;
+      var r = locate(c.quote, nm);
+      if(r){ locatedClaims++; c._hl = "claim-"+i; ranges.push({s:r.start, e:r.end, kind:"claim", sev:SEVERITY[c.sourcing]||3, cls:c.sourcing, ref:"claim-"+i, tip:c.statistic}); }
+    });
+    loaded.forEach(function(L, j){
+      // underline the phrase itself, preferring the occurrence inside its quoted sentence
+      var q = L.quote ? locate(L.quote, nm) : null;
+      var r = L.phrase ? locate(L.phrase, nm, q ? q.nIdx : 0) : null;
+      if(!r && q) r = q;
+      if(r){ L._hl = "loaded-"+j; ranges.push({s:r.start, e:r.end, kind:"loaded", ref:"loaded-"+j, tip:(L.kind||"loaded")+": "+(L.phrase||"")}); }
+    });
+    // split the text at every range edge; each piece takes the worst claim and any loaded phrase covering it
+    var cuts = [0, articleText.length];
+    ranges.forEach(function(r){ cuts.push(r.s, r.e); });
+    cuts = Array.from(new Set(cuts)).sort(function(a,b){return a-b;});
+    var html = "";
+    for(var k=0; k<cuts.length-1; k++){
+      var a = cuts[k], b = cuts[k+1];
+      if(a >= b) continue;
+      var piece = esc(articleText.slice(a, b));
+      var claim = null, ld = null;
+      ranges.forEach(function(r){
+        if(r.s <= a && r.e >= b){
+          if(r.kind==="claim"){ if(!claim || r.sev > claim.sev) claim = r; }
+          else if(!ld) ld = r;
+        }
+      });
+      if(!claim && !ld){ html += piece; continue; }
+      var cls = [], ref = (claim||ld).ref, tip = [];
+      if(claim){ cls.push("hl","hl-"+claim.cls); tip.push(claim.tip); }
+      if(ld){ cls.push("ul-loaded"); tip.push(ld.tip); }
+      var hls = []; if(claim) hls.push(claim.ref); if(ld) hls.push(ld.ref);
+      html += '<span class="'+cls.join(" ")+'" data-ref="'+ref+'" data-hl="'+hls.join(" ")+'" title="'+esc(tip.join(" · "))+'">'+piece+'</span>';
+    }
+    return {html: html, located: locatedClaims};
+  }
+  function flash(el){
+    if(!el) return;
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+
   // ---- rendering ----
   function esc(t){ var d=document.createElement("div"); d.textContent = (t==null?"":String(t)); return d.innerHTML; }
   function classifyAssert(p){ p = p||0; if(p < 35) return "highly hedged"; if(p > 65) return "highly assertive"; return "balanced"; }
@@ -1035,16 +1170,26 @@
     html += '<div class="tally">'+tallyCells+'</div>';
     html += '</div>'; // /verdict
 
+    // ---- MARKED ARTICLE ----
+    if(articleText){
+      var marked = buildMarked(articleText, claims, loaded);
+      html += '<details class="marked" open>';
+      html += '<summary><span class="chev">▶</span> The Article, Marked<span class="located">'+marked.located+' of '+total+' claims located · click a highlight to see its card</span></summary>';
+      html += '<div class="marked-legend"><span><i class="g"></i>Named source</span><span><i class="a"></i>Vague</span><span><i class="r"></i>No source</span><span><i class="p"></i>Loaded language</span></div>';
+      html += '<div class="marked-text" id="marked-text">'+marked.html+'</div>';
+      html += '</details>';
+    }
+
     // ---- LEDGER ----
     html += '<div class="ledger-head">The Ledger</div>';
     if(total===0){
       html += '<div class="empty">No statistical or quantitative claims were found in this text. If that seems wrong, make sure you pasted the full article body.</div>';
     } else {
-      claims.forEach(function(c){
+      claims.forEach(function(c, ci){
         var s = c.sourcing;
         var tagText = s==="named" ? "Named source" : (s==="vague" ? "Vague attribution" : "No source");
         var verified = quoteFound(c.quote, articleText);
-        html += '<div class="claim '+s+'">';
+        html += '<div class="claim '+s+'" id="claim-'+ci+'">';
         html += '<div class="claim-top"><span class="stat">'+ esc(c.statistic || "(claim)") +'</span><span class="claim-tags">';
         html += '<span class="tag '+s+'">'+tagText+'</span>';
         if(compared && c._models){
@@ -1075,6 +1220,7 @@
         }
         html += '</div>';
         if(c.note){ html += '<div class="note">'+ esc(c.note) +'</div>'; }
+        if(articleText && c._hl){ html += '<a class="jump" data-jump="'+c._hl+'">Show in article ↑</a>'; }
         html += '</div>';
       });
     }
@@ -1084,9 +1230,9 @@
     if(loaded.length === 0){
       html += '<div class="empty">No clear instances of loaded language flagged. The piece reads as relatively neutral in framing.</div>';
     } else {
-      loaded.forEach(function(L){
+      loaded.forEach(function(L, li){
         var verified = quoteFound(L.quote, articleText);
-        html += '<div class="loaded-card">';
+        html += '<div class="loaded-card" id="loaded-'+li+'">';
         html += '<div class="loaded-top"><span class="loaded-phrase">"'+ esc(L.phrase || "(phrase)") +'"</span><span class="claim-tags"><span class="loaded-kind">'+ esc(L.kind || "framing") +'</span>';
         if(compared && L._models){
           if(L._models.length>1) html += '<span class="tag consensus">Both</span>';
@@ -1098,6 +1244,7 @@
                 + (verified === false ? ' <span class="badge-unverified">quote not found verbatim</span>' : '') +'</div>';
         }
         if(L.note){ html += '<div class="note">'+ esc(L.note) +'</div>'; }
+        if(articleText && L._hl){ html += '<a class="jump" data-jump="'+L._hl+'">Show in article ↑</a>'; }
         html += '</div>';
       });
     }
@@ -1137,6 +1284,22 @@
     if(btnShare) btnShare.addEventListener("click", function(){ doShare(data); });
     if(btnMd)    btnMd.addEventListener("click",    function(){ doMarkdown(data); });
     if(btnPdf)   btnPdf.addEventListener("click",   function(){ window.print(); });
+
+    // marked article <-> cards
+    var mt = $("marked-text");
+    if(mt) mt.addEventListener("click", function(e){
+      var sp = e.target.closest("[data-ref]"); if(!sp) return;
+      var card = $(sp.getAttribute("data-ref"));
+      if(card){ card.scrollIntoView({behavior:"smooth", block:"center"}); flash(card); }
+    });
+    results.querySelectorAll("[data-jump]").forEach(function(a){
+      a.addEventListener("click", function(){
+        var sp = results.querySelector('[data-hl~="'+a.getAttribute("data-jump")+'"]');
+        if(!sp) return;
+        var det = sp.closest("details"); if(det) det.open = true;
+        sp.scrollIntoView({behavior:"smooth", block:"center"}); flash(sp);
+      });
+    });
 
     // animations
     requestAnimationFrame(function(){
@@ -1415,8 +1578,83 @@
     $("dateline-right").textContent = d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}).toUpperCase();
   }catch(e){}
 
+  // ---- "Send to Provenance" bookmarklet ----
+  // This function never runs on plumblines.org. Its source is turned into a javascript: link that
+  // runs on the news page the reader is viewing. It pulls out the article text and opens Provenance
+  // with the text packed into the URL fragment (#import=...). Fragments are never sent to any server.
+  function bookmarkletSource(){
+    var T = "__TARGET__";
+    function best(){
+      var sels = ["article","[itemprop=articleBody]","main","[role=main]",".article-body",".story-body",".entry-content",".post-content"];
+      var els = [];
+      sels.forEach(function(q){ els = els.concat([].slice.call(document.querySelectorAll(q))); });
+      function score(el){ var ps = el.querySelectorAll("p"), n = 0; for(var i=0;i<ps.length;i++) n += (ps[i].innerText||"").trim().length; return n; }
+      var b = null, bl = 0;
+      els.forEach(function(e){ var n = score(e); if(n > bl){ b = e; bl = n; } });
+      if(!b || bl < 500){
+        var ps = document.querySelectorAll("p"), m = new Map();
+        for(var i=0;i<ps.length;i++){ var p = ps[i].parentElement; if(p) m.set(p, (m.get(p)||0) + (ps[i].innerText||"").trim().length); }
+        m.forEach(function(v,k){ if(v > bl){ b = k; bl = v; } });
+      }
+      if(!b) return document.body.innerText;
+      var out = [], nodes = b.querySelectorAll("p,h2,h3");
+      for(var j=0;j<nodes.length;j++){
+        var t = (nodes[j].innerText||"").trim();
+        if(!t || nodes[j].offsetParent === null) continue;
+        if(nodes[j].tagName === "P" && t.length < 25) continue;
+        out.push(t);
+      }
+      return out.length ? out.join("\n\n") : b.innerText;
+    }
+    var sel = String(window.getSelection ? window.getSelection() : "").trim();
+    var x = sel.length > 200 ? sel : best();
+    var h = document.querySelector("h1");
+    var ti = ((h && h.innerText) || document.title || "").trim();
+    if(ti && x.indexOf(ti) !== 0) x = ti + "\n\n" + x;
+    var by = new TextEncoder().encode(JSON.stringify({t: ti, u: location.href, x: x}));
+    function b64(a){ var s = ""; for(var i=0;i<a.length;i+=8192) s += String.fromCharCode.apply(null, a.subarray(i, i+8192)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+    function go(tok){ var u = T + "#import=" + tok; var w = window.open(u, "_blank"); if(!w) location.href = u; }
+    if(typeof CompressionStream !== "undefined"){
+      new Response(new Response(by).body.pipeThrough(new CompressionStream("gzip"))).arrayBuffer()
+        .then(function(a){ go("g." + b64(new Uint8Array(a))); })
+        .catch(function(){ go("r." + b64(by)); });
+    } else { go("r." + b64(by)); }
+  }
+  (function(){
+    var bm = $("bookmarklet");
+    var target = location.origin + location.pathname;
+    var src = "(" + bookmarkletSource.toString().replace("__TARGET__", target) + ")()";
+    bm.href = "javascript:" + encodeURIComponent(src);
+    bm.addEventListener("click", function(e){ e.preventDefault(); toast("Drag this button to your bookmarks bar"); });
+  })();
+
+  var articleUrl = $("article-url"), importBanner = $("import-banner"), importedTitle = "";
+  article.addEventListener("input", function(){ if(article.value.trim().length < 40) importedTitle = ""; });
+  function safeUrl(u){ return /^https?:\/\//i.test(u||"") ? String(u) : ""; }
+  function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+
+  function tryImport(){
+    var h = location.hash || "";
+    if(!h.startsWith("#import=")) return false;
+    // drop the article text from the address bar and browser history right away
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    decodePayload(h.slice(8)).then(function(d){
+      article.value = String(d.x || "");
+      articleUrl.value = safeUrl(d.u);
+      importedTitle = String(d.t || "").slice(0, 300);
+      updateCount();
+      var words = article.value.trim() ? article.value.trim().split(/\s+/).length : 0;
+      importBanner.textContent = "Imported " + words.toLocaleString() + " words" + (hostOf(articleUrl.value) ? " from " + hostOf(articleUrl.value) : "") + ". Check it looks right, then run the audit.";
+      importBanner.style.display = "block";
+      articlePanel.scrollIntoView({behavior:"smooth", block:"start"});
+    }).catch(function(err){
+      showError("Couldn't import that article", (err && err.message) || String(err));
+    });
+    return true;
+  }
+
   // boot
-  tryLoadShared();
+  if(!tryImport()) tryLoadShared();
 
   // ---- opt-in reader tally (counts only those who click) ----
   // Uses Abacus by Jason Cameron — free, no-auth public counter service.
