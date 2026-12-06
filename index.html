@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-dHIflfa1aiMY+4xzCyEZ2DjQwEpJd+Jv/6HK/kRJ4Vo='; connect-src https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.x.ai https://abacus.jasoncameron.dev; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PROVENANCE — a reading instrument</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -888,7 +889,7 @@
     });
   }
   function callGoogle(key, model, articleText, system){
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
     // Thinking tokens count toward maxOutputTokens on Gemini 3, so the ceiling is generous.
     var gen = { responseMimeType: "application/json", maxOutputTokens: 32768 };
     if(/^gemini-3/i.test(model)){
@@ -900,7 +901,7 @@
     }
     return fetch(url,{
       method:"POST",
-      headers:{ "Content-Type":"application/json" },
+      headers:{ "Content-Type":"application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         systemInstruction: { parts:[{ text: system }] },
         contents: [{ role:"user", parts:[{ text: articleText }] }],
@@ -949,11 +950,11 @@
     return searchResponses(prov === "xai" ? "https://api.x.ai/v1/responses" : "https://api.openai.com/v1/responses", prov, key, model, userMsg, system);
   }
   function searchGoogle(key, model, userMsg, system){
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
     var gen = { maxOutputTokens: 32768 };
     if(/^gemini-3/i.test(model)) gen.thinkingConfig = { thinkingLevel: "low" };
     // no responseMimeType here: JSON mode has, at times, quietly switched search grounding off
-    return fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({
+    return fetch(url, { method:"POST", headers:{ "Content-Type":"application/json", "x-goog-api-key": key }, body: JSON.stringify({
       systemInstruction: { parts:[{ text: system }] },
       contents: [{ role:"user", parts:[{ text: userMsg }] }],
       tools: [{ google_search: {} }],
@@ -1026,11 +1027,12 @@
     ].join("\n");
   }
   function checkBox(k){
-    var st = CHECK_LABEL[k.status] ? k.status : "unclear";
+    var st = ckStatus(k.status);
     var h = '<div class="check-box '+st+'"><div class="ck-head">Source check · '+esc(CHECK_LABEL[st])+'</div>';
     if(k.explanation) h += '<div>'+esc(k.explanation)+'</div>';
     if(k.source_says) h += '<div class="says">Source says: "'+esc(k.source_says)+'"</div>';
-    if(k.url) h += '<div style="margin-top:4px;"><a href="'+esc(k.url)+'" target="_blank" rel="noopener">'+esc(k.source_found || k.url)+'</a></div>';
+    var ku = safeUrl(k.url); // http(s) only; anything else is shown as no link
+    if(ku) h += '<div style="margin-top:4px;"><a href="'+esc(ku)+'" target="_blank" rel="noopener">'+esc(k.source_found || ku)+'</a></div>';
     return h + '</div>';
   }
   function startSourceCheck(data, articleText){
@@ -1056,7 +1058,7 @@
       targets.forEach(function(t){
         var k = byId[String(t.id)];
         t.c._check = k ? {
-          status: CHECK_LABEL[k.status] ? k.status : "unclear",
+          status: ckStatus(k.status),
           source_found: String(k.source_found || "").slice(0, 200),
           url: safeUrl(k.url),
           source_says: String(k.source_says || "").slice(0, 300),
@@ -1294,7 +1296,116 @@
   }
 
   // ---- rendering ----
-  function esc(t){ var d=document.createElement("div"); d.textContent = (t==null?"":String(t)); return d.innerHTML; }
+  // Escapes & < > " ' so the result is safe in element text AND inside quoted attribute values.
+  function esc(t){
+    return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  // ---- cleaning untrusted data ----
+  // AI model output, #s= share links and saved history are all untrusted. Before any of it is
+  // rendered it is copied through these whitelists: only the expected fields are kept, strings are
+  // length-capped, numbers are clamped, and every link must be http(s). Unknown fields are dropped.
+  function cStr(v, max){ return (typeof v === "string" || typeof v === "number" || typeof v === "boolean") ? String(v).slice(0, max) : ""; }
+  function cNum(v){ if(typeof v === "string" && v.trim() !== "") v = Number(v); return (typeof v === "number" && isFinite(v)) ? Math.max(0, Math.min(100, v)) : undefined; }
+  function cCount(v){ v = Number(v); return (isFinite(v) && v > 0) ? Math.min(100000, Math.floor(v)) : 0; }
+  function cArr(v, max){ return Array.isArray(v) ? v.slice(0, max) : []; }
+  function cObj(v){ return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
+  function cStrArr(v, n, max){ return cArr(v, n).map(function(x){ return cStr(x, max); }).filter(Boolean); }
+  function cBool(v){ return typeof v === "boolean" ? v : undefined; }
+  function ckStatus(s){ return Object.prototype.hasOwnProperty.call(CHECK_LABEL, s) ? s : "unclear"; }
+  function cMeta(o, d){
+    // bookkeeping fields that only exist in shared links and saved history
+    if(typeof d._v === "number" && isFinite(d._v)) o._v = d._v;
+    if(typeof d._t === "number" && isFinite(d._t)) o._t = d._t;
+    if(typeof d._histId === "string" && /^[a-z0-9]{1,40}$/i.test(d._histId)) o._histId = d._histId;
+    return o;
+  }
+  function cClaim(c, internal){
+    c = cObj(c);
+    var sv = cStr(c.sourcing, 20).toLowerCase();
+    var o = { statistic: cStr(c.statistic, 600), quote: cStr(c.quote, 3000),
+      sourcing: (sv === "named" || sv === "vague" || sv === "unsourced") ? sv : "unsourced",
+      source_stated: cStr(c.source_stated, 600), url: cStr(c.url, 2000), note: cStr(c.note, 1500) };
+    if(internal){
+      if(Array.isArray(c._models)) o._models = cStrArr(c._models, 2, 200);
+      if(Array.isArray(c._disagreements)) o._disagreements = cStrArr(c._disagreements, 10, 600);
+      if(typeof c._hl === "string" && /^(claim|loaded)-\d{1,4}$/.test(c._hl)) o._hl = c._hl;
+      if(c._check && typeof c._check === "object"){
+        var k = c._check;
+        o._check = { status: ckStatus(k.status), source_found: cStr(k.source_found, 200), url: safeUrl(cStr(k.url, 2000)),
+          source_says: cStr(k.source_says, 300), explanation: cStr(k.explanation, 600) };
+      }
+    }
+    return o;
+  }
+  function cLoaded(L, internal){
+    L = cObj(L);
+    var o = { phrase: cStr(L.phrase, 300), quote: cStr(L.quote, 3000), kind: cStr(L.kind, 100), note: cStr(L.note, 1500) };
+    if(internal){
+      if(Array.isArray(L._models)) o._models = cStrArr(L._models, 2, 200);
+      if(typeof L._hl === "string" && /^(claim|loaded)-\d{1,4}$/.test(L._hl)) o._hl = L._hl;
+    }
+    return o;
+  }
+  function cleanAnalysis(d, internal){
+    d = cObj(d);
+    var o = {
+      claims: cArr(d.claims, 500).map(function(c){ return cClaim(c, internal); }),
+      loaded_language: cArr(d.loaded_language, 60).map(function(L){ return cLoaded(L, internal); }),
+      dig_deeper: cArr(d.dig_deeper, 30).map(function(x){ x = cObj(x);
+        return { question: cStr(x.question, 600), why: cStr(x.why, 1500), sources: cStrArr(x.sources, 10, 200) }; }),
+      summary: cStr(d.summary, 3000),
+      hedging_examples: cStrArr(d.hedging_examples, 10, 400),
+      assertive_examples: cStrArr(d.assertive_examples, 10, 400)
+    };
+    var op = cNum(d.opinion_percentage); if(op !== undefined) o.opinion_percentage = op;
+    var as = cNum(d.assertiveness_percentage); if(as !== undefined) o.assertiveness_percentage = as;
+    if(internal){
+      cMeta(o, d);
+      if(d._compared === true) o._compared = true;
+      o._labelA = cStr(d._labelA, 200); o._labelB = cStr(d._labelB, 200);
+      o._summaryA = cStr(d._summaryA, 3000); o._summaryB = cStr(d._summaryB, 3000);
+      ["_opinA","_opinB","_assertA","_assertB"].forEach(function(k){
+        if(typeof d[k] === "number"){ var n = cNum(d[k]); if(n !== undefined) o[k] = n; }
+      });
+      if(d._sourceCheck && typeof d._sourceCheck === "object"){
+        var sc = d._sourceCheck;
+        o._sourceCheck = { model: cStr(sc.model, 200), note: cStr(sc.note, 1500) };
+        if(typeof sc.t === "number" && isFinite(sc.t)) o._sourceCheck.t = sc.t;
+      }
+    }
+    return o;
+  }
+  function cSide(s){
+    s = cObj(s);
+    var o = { summary: cStr(s.summary, 1500), framing: cStr(s.framing, 1500),
+      named: cCount(s.named), vague: cCount(s.vague), unsourced: cCount(s.unsourced),
+      loaded: cStrArr(s.loaded, 10, 300) };
+    var op = cNum(s.opinion_percentage); if(op !== undefined) o.opinion_percentage = op;
+    var as = cNum(s.assertiveness_percentage); if(as !== undefined) o.assertiveness_percentage = as;
+    return o;
+  }
+  function cFact(f){
+    f = cObj(f);
+    var o = { fact: cStr(f.fact, 1000), quote_a: cStr(f.quote_a, 3000), quote_b: cStr(f.quote_b, 3000), quote: cStr(f.quote, 3000),
+      difference: cStr(f.difference, 1500), note: cStr(f.note, 1500) };
+    var c = cBool(f.consistent); if(c !== undefined) o.consistent = c;
+    return o;
+  }
+  function cleanCompare(d, internal){
+    d = cObj(d);
+    var o = { story: cStr(d.story, 600), verdict: cStr(d.verdict, 1500), a: cSide(d.a), b: cSide(d.b),
+      shared: cArr(d.shared, 100).map(cFact), only_a: cArr(d.only_a, 100).map(cFact), only_b: cArr(d.only_b, 100).map(cFact) };
+    var ss = cBool(d.same_story); if(ss !== undefined) o.same_story = ss;
+    if(internal){
+      cMeta(o, d);
+      o._type = "compare";
+      o._labelA = cStr(d._labelA, 200); o._labelB = cStr(d._labelB, 200);
+      o._urlA = safeUrl(cStr(d._urlA, 2000)); o._urlB = safeUrl(cStr(d._urlB, 2000));
+    }
+    return o;
+  }
   function classifyAssert(p){ p = p||0; if(p < 35) return "highly hedged"; if(p > 65) return "highly assertive"; return "balanced"; }
 
   function render(data, articleText){
@@ -1435,8 +1546,8 @@
           html += '<div><span class="k">Source as stated</span>none given in the article</div>';
         }
         if(c.url && c.url!=="null"){
-          var safe = String(c.url); var href = /^https?:\/\//i.test(safe)?safe:("http://"+safe);
-          html += '<div><span class="k">Link in text</span><a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(safe)+'</a></div>';
+          var safe = String(c.url); var href = safeUrl(/^https?:\/\//i.test(safe)?safe:("http://"+safe));
+          html += '<div><span class="k">Link in text</span>' + (href ? '<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(safe)+'</a>' : esc(safe)) + '</div>';
         }
         if(compared && c._disagreements && c._disagreements.length){
           c._disagreements.forEach(function(d){
@@ -1446,7 +1557,7 @@
         html += '</div>';
         if(c.note){ html += '<div class="note">'+ esc(c.note) +'</div>'; }
         if(c._check){ html += checkBox(c._check); }
-        if(articleText && c._hl){ html += '<a class="jump" data-jump="'+c._hl+'">Show in article ↑</a>'; }
+        if(articleText && c._hl){ html += '<a class="jump" data-jump="'+esc(c._hl)+'">Show in article ↑</a>'; }
         html += '</div>';
       });
     }
@@ -1470,7 +1581,7 @@
                 + (verified === false ? ' <span class="badge-unverified">quote not found verbatim</span>' : '') +'</div>';
         }
         if(L.note){ html += '<div class="note">'+ esc(L.note) +'</div>'; }
-        if(articleText && L._hl){ html += '<a class="jump" data-jump="'+L._hl+'">Show in article ↑</a>'; }
+        if(articleText && L._hl){ html += '<a class="jump" data-jump="'+esc(L._hl)+'">Show in article ↑</a>'; }
         html += '</div>';
       });
     }
@@ -1549,7 +1660,7 @@
   function clearError(){ errslot.innerHTML = ""; }
   function setBusy(b, label){
     analyzeBtn.disabled = b;
-    statusEl.innerHTML = b ? ('<span class="spinner"></span>'+(label||"Reading…")) : "";
+    statusEl.innerHTML = b ? ('<span class="spinner"></span>'+esc(label||"Reading…")) : "";
   }
   function setBusyMulti(b, lines){
     analyzeBtn.disabled = b;
@@ -1597,11 +1708,16 @@
       return Promise.resolve("r." + b64urlEncode(bytes));
     }
   }
-  function decodePayload(s){
+  // Wrapped so that ANY failure (bad base64, bad JSON, wrong prefix) becomes a rejected promise that the
+  // callers already handle, instead of an exception that would stop the rest of the page from starting.
+  function decodePayload(s){ return new Promise(function(resolve){ resolve(decodePayloadRaw(s)); }); }
+  function decodePayloadRaw(s){
     if(!s) return Promise.reject(new Error("empty"));
+    if(s.length > 3000000) return Promise.reject(new Error("That link is too large."));
     var mode = s.slice(0,2);
     var body = s.slice(2);
-    var bytes = b64urlDecode(body);
+    var bytes;
+    try{ bytes = b64urlDecode(body); }catch(e){ return Promise.reject(new Error("That link isn't valid.")); }
     if(mode === "g."){
       if(typeof DecompressionStream === "undefined") return Promise.reject(new Error("This browser can't decompress shared links."));
       var stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
@@ -1751,7 +1867,7 @@
     if(!compareMode){
       setBusy(true, "Auditing the article…");
       callProvider(provA, keyA, modelA, ARTICLE_PREFIX + text, system).then(function(raw){
-        var data = parseModelJSON(raw);
+        var data = cleanAnalysis(parseModelJSON(raw));
         render(data, text);
         setBusy(false);
         saveHistory({type:"single", model: modelA, url: meta.url, title: meta.title, data: data, text: text});
@@ -1768,8 +1884,8 @@
     if(!modelB){ showError("Missing second model","Pick a model for the second-opinion provider."); return; }
 
     setBusyMulti(true, ["Auditing with "+modelA+"…", "Auditing with "+modelB+"…"]);
-    var pA = callProvider(provA, keyA, modelA, ARTICLE_PREFIX + text, system).then(parseModelJSON);
-    var pB = callProvider(provB, keyB, modelB, ARTICLE_PREFIX + text, system).then(parseModelJSON);
+    var pA = callProvider(provA, keyA, modelA, ARTICLE_PREFIX + text, system).then(parseModelJSON).then(function(r){ return cleanAnalysis(r); });
+    var pB = callProvider(provB, keyB, modelB, ARTICLE_PREFIX + text, system).then(parseModelJSON).then(function(r){ return cleanAnalysis(r); });
 
     Promise.all([pA, pB]).then(function(rs){
       var merged = mergeResults(rs[0], rs[1], modelA, modelB);
@@ -1802,6 +1918,9 @@
     if(!h.startsWith("#s=")) return;
     var token = h.slice(3);
     decodePayload(token).then(function(data){
+      // the link's contents are untrusted: keep only whitelisted fields, drop everything else
+      if(!data || typeof data !== "object" || Array.isArray(data)) throw new Error("That share link isn't a valid analysis.");
+      data = (data._type === "compare") ? cleanCompare(data, true) : cleanAnalysis(data, true);
       // shared view mode
       $("setup").open = false;
       articlePanel.style.display = "none";
@@ -1857,7 +1976,7 @@
     var h = document.querySelector("h1");
     var ti = ((h && h.innerText) || document.title || "").trim();
     if(ti && x.indexOf(ti) !== 0) x = ti + "\n\n" + x;
-    var by = new TextEncoder().encode(JSON.stringify({t: ti, u: location.href, x: x}));
+    var by = new TextEncoder().encode(JSON.stringify({t: ti, u: location.protocol + "//" + location.host + location.pathname, x: x}));
     function b64(a){ var s = ""; for(var i=0;i<a.length;i+=8192) s += String.fromCharCode.apply(null, a.subarray(i, i+8192)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
     function go(tok){ var u = T + "#import=" + tok; var w = window.open(u, "_blank"); if(!w) location.href = u; }
     if(typeof CompressionStream !== "undefined"){
@@ -1869,7 +1988,8 @@
   (function(){
     var bm = $("bookmarklet");
     var target = location.origin + location.pathname;
-    var src = "(" + bookmarkletSource.toString().replace("__TARGET__", target) + ")()";
+    // built only from the function above and this page's own address; never from share links or model output
+    var src = "(" + bookmarkletSource.toString().replace('"__TARGET__"', function(){ return JSON.stringify(target); }) + ")()";
     bm.href = "javascript:" + encodeURIComponent(src);
     bm.addEventListener("click", function(e){ e.preventDefault(); toast("Drag this button to your bookmarks bar"); });
   })();
@@ -1879,12 +1999,19 @@
   function safeUrl(u){ return /^https?:\/\//i.test(u||"") ? String(u) : ""; }
   function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
 
+  // The #import= link is untrusted (anyone can type one), so check its shape before use. It can only
+  // fill the article box and show a banner; it never touches keys or settings.
+  function cleanImport(d){
+    if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("That import link isn't valid.");
+    return { x: cStr(d.x, 400000), t: cStr(d.t, 300), u: safeUrl(cStr(d.u, 2000)) };
+  }
   function tryImport(){
     var h = location.hash || "";
     if(!h.startsWith("#import=")) return false;
     // drop the article text from the address bar and browser history right away
     try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
     decodePayload(h.slice(8)).then(function(d){
+      d = cleanImport(d);
       var words = String(d.x||"").trim() ? String(d.x).trim().split(/\s+/).length : 0;
       var from = hostOf(safeUrl(d.u)) ? " from " + hostOf(safeUrl(d.u)) : "";
       if(currentMode === "compare"){
@@ -1992,7 +2119,7 @@
     var msg = "ARTICLE A (" + labels[0] + "):\n\n" + textA + "\n\n==========\n\nARTICLE B (" + labels[1] + "):\n\n" + textB;
     setBusy(true, "Comparing the coverage…");
     callProvider(prov, key, model, msg, buildCompareSystem(optLoaded.checked)).then(function(raw){
-      var data = parseModelJSON(raw);
+      var data = cleanCompare(parseModelJSON(raw));
       data._type = "compare";
       data._labelA = labels[0]; data._labelB = labels[1];
       data._urlA = urlA; data._urlB = urlB;
@@ -2011,6 +2138,7 @@
     var n = +side.named||0, v = +side.vague||0, u = +side.unsourced||0;
     var h = '<div class="cmp-side">';
     h += '<div class="side-tag">'+tagText+'</div><h3>'+esc(label)+'</h3>';
+    url = safeUrl(url);
     if(url) h += '<div class="meta"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a></div>';
     if(side.summary) h += '<p>'+esc(side.summary)+'</p>';
     if(side.framing) h += '<p class="framing"><b>Framing:</b> '+esc(side.framing)+'</p>';
@@ -2232,8 +2360,8 @@
     if(!e) return;
     clearError();
     var note = '<div class="from-history">From your history · ' + esc(new Date(e.t).toLocaleString()) + ' · ' + esc(e.model || "") + (e.text ? "" : " · article text not kept, so quotes can't be re-checked") + '</div>';
-    if(e.type === "compare"){ renderCompare(e.data, e.text || "", e.textB || "", note); }
-    else { render(e.data, e.text || ""); results.insertAdjacentHTML("afterbegin", note); }
+    if(e.type === "compare"){ renderCompare(cleanCompare(e.data, true), e.text || "", e.textB || "", note); }
+    else { render(cleanAnalysis(e.data, true), e.text || ""); results.insertAdjacentHTML("afterbegin", note); }
   }
   renderHistory();
 
